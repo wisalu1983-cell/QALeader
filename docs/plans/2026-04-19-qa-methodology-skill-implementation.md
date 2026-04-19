@@ -33,6 +33,52 @@
 
 ---
 
+### 会话交接进度（最近更新：2026-04-19）
+
+> 跨 session / 跨设备的**入口锚点**。新 session 或新设备拉取 git 后从这里读起，3 分钟内定位下一步。
+
+#### Phase 1 进度
+
+| Task | 状态 | 产物 | 执行地 |
+|------|------|------|--------|
+| 1. qa-methodology skill 入口 + 情境模式 + 执行强度 + Browser Agent 能力 | ✅ 完成 | `skill/qa-methodology/SKILL.md` / `context-modes.md` / `execution-intensity.md` / `browser-capabilities.md` | QAleader repo |
+| 2. taxonomy + Issue 分流规则 | ✅ 完成 | `skill/qa-methodology/taxonomy.md` / `issue-triage-rules.md` | QAleader repo |
+| 2.5. SKILL.md 执行纪律章节 | ✅ 完成 | SKILL.md §执行纪律 | QAleader repo |
+| 3. Health Score + 报告模板 + baseline schema | ✅ 完成 | `health-score-rubric.md` / `templates/qa-report-template.md` / `templates/baseline.schema.json` | QAleader repo |
+| 3.5. onboarding 工作流 + canonical 模板 + SKILL.md 外部依赖节 | ✅ 完成 | `onboarding.md` / `templates/qa-leader-canonical.template.md` / SKILL.md §外部 skill 依赖 | QAleader repo |
+| 4. MathQuest canonical 按新方法论改造 | ⬜ **下一步从这里开始** | MathQuest `QA/qa-leader-canonical.md` 变更 | **MathQuest repo** |
+| 5. MathQuest `.cursor/rules/qa-leader.mdc` 同步（Claude Code SKILL.md 延后） | ⬜ 待开工 | 只同步 .mdc；Claude Code 侧 SKILL.md 延后到 Claude Code 适配阶段 | **MathQuest repo** |
+| 6. MathQuest Plan 索引更新 | ⬜ 待开工 | MathQuest `ProjectManager/Plan/README.md` | **MathQuest repo** |
+| 7. Phase 1 验收门（首轮真实 QA 跑通） | ⬜ **可用性试金石** | 新 baseline + 验收结论 | **MathQuest repo** |
+
+Phase 2 / 3 / 4 / 5 全部未开工，详见 §四 ~ §七。
+
+已完成 Task 的详细 commit 溯源：`git log --oneline -- skill/`
+
+#### 下一步入口
+
+**Phase 1 Task 4，在 MathQuest repo（`E:\Projects\MathQuest\`）操作。** 详细步骤见本文档 §三 Task 4。
+
+#### 跨设备接续提示
+
+1. **skill 尚未同步到 Cursor 全局目录**：另一台设备首次跑到 Task 7 时，必须先执行 Task 7 Step 0 的三条 robocopy 命令，把 `skill/qa-methodology/` / `skill/agent-as-user-qa/` / `skill/visual-screenshot-qa/` 同步到 `~/.cursor/skills/local/`。
+2. **路径假设**：Task 7 Step 0 以及 Phase 5 Task P5-1 的 robocopy 命令硬编码了 `E:\Projects\QALeader\` 和 `E:\Projects\MathQuest\`。若新设备上这两个 repo 的路径前缀不同，执行前需要手动替换。
+3. **渠道策略**：Phase 1 ~ Phase 4 只走 Cursor 渠道（`~/.cursor/skills/local/` + `.cursor/rules/`）。Claude Code 渠道（`~/.claude/skills/` + MathQuest `.claude/skills/qa-leader/SKILL.md`）一律延后到 Phase 5 之后的 Claude Code 适配阶段。详见开头"渠道策略"节。
+
+#### 暂挂事项（不阻塞主干推进）
+
+| 事项 | 状态 | 建议处理窗口 |
+|------|------|--------------|
+| P3 级方法论一致性微调：本轮 Gap A/B/C/D 收敛过程中从 spec 对照 skill 文件时识别出若干低优先级差异（涉及 taxonomy 细节、health-score 注解措辞、冗余复制等）。**具体清单尚未细化**。 | ⏸️ 暂挂 | Phase 1 Task 7 验收门启动前做一次集中清理 |
+| Claude Code 渠道适配阶段全部步骤（Task 5 Step D1-D3、Phase 5 Task P5-1 Step 2 等） | ⏸️ 延后 | Phase 5 之后作为独立阶段 |
+
+#### 本轮会话工作区状态
+
+- HEAD：`a2c8b50 按 Cursor-first 渠道策略重构 QA 方法论 skill 实施计划`（见 git log）
+- 工作区：干净，无未提交文件
+
+---
+
 ## 一、背景
 
 ### 前置相关规格（开工前必读）
@@ -94,13 +140,13 @@
 - Create: `skill/qa-methodology/browser-capabilities.md`
 - Create: `skill/qa-methodology/execution-intensity.md`
 
-- [ ] **Step 1: 创建目录结构**
+- [x] **Step 1: 创建目录结构**
 
 ```bash
 mkdir -p skill/qa-methodology/templates
 ```
 
-- [ ] **Step 2: 创建 SKILL.md**
+- [x] **Step 2: 创建 SKILL.md**
 
 写入 skill 入口文件。包含：
 - YAML frontmatter（name, description, 不设 triggers — 本 skill 由 qa-leader 引用调用，不直接触发）
@@ -122,7 +168,7 @@ description: |
 ---
 ```
 
-- [ ] **Step 3: 创建 context-modes.md**
+- [x] **Step 3: 创建 context-modes.md**
 
 写入 4 种 QA 情境模式定义。每种模式包含：
 - 模式名（explore / diff-aware / regression / human-judgment）
@@ -159,7 +205,7 @@ Browser Agent（交互式浏览器）适合的场景：
 
 内容来源：设计规格 §3.1 + 研究方案 §7.1。
 
-- [ ] **Step 3.5: 创建 browser-capabilities.md**
+- [x] **Step 3.5: 创建 browser-capabilities.md**
 
 写入 Browser Agent 执行腿的能力规范。包含：
 
@@ -172,7 +218,7 @@ Browser Agent（交互式浏览器）适合的场景：
 
 内容来源：设计规格 §7.2 + gstack `/browse` SKILL.md 能力盘点。
 
-- [ ] **Step 4: 创建 execution-intensity.md**
+- [x] **Step 4: 创建 execution-intensity.md**
 
 写入 quick / full 两种执行强度定义。每种包含：
 - 强度名
@@ -183,7 +229,7 @@ Browser Agent（交互式浏览器）适合的场景：
 
 内容来源：设计规格 §3.2。
 
-- [ ] **Step 5: 验证文件存在且格式正确**
+- [x] **Step 5: 验证文件存在且格式正确**
 
 ```bash
 ls skill/qa-methodology/SKILL.md
@@ -194,7 +240,7 @@ ls skill/qa-methodology/execution-intensity.md
 
 检查：3 个文件都存在，SKILL.md 有正确的 YAML frontmatter。
 
-- [ ] **Step 6: Commit**（在 QAleader repo）
+- [x] **Step 6: Commit**（在 QAleader repo）
 
 ```bash
 git add skill/qa-methodology/SKILL.md skill/qa-methodology/context-modes.md skill/qa-methodology/browser-capabilities.md skill/qa-methodology/execution-intensity.md
@@ -211,7 +257,7 @@ git commit -m "新增 qa-methodology skill 入口、情境模式、Browser Agent
 - Create: `skill/qa-methodology/taxonomy.md`
 - Create: `skill/qa-methodology/issue-triage-rules.md`
 
-- [ ] **Step 1: 创建 taxonomy.md**
+- [x] **Step 1: 创建 taxonomy.md**
 
 写入完整分类体系：
 
@@ -239,7 +285,7 @@ git commit -m "新增 qa-methodology skill 入口、情境模式、Browser Agent
 
 内容来源：Gstack `issue-taxonomy.md` 适配（去掉 Gstack 专属命令引用）+ 设计规格 §3.3。
 
-- [ ] **Step 2: 创建 issue-triage-rules.md**
+- [x] **Step 2: 创建 issue-triage-rules.md**
 
 写入 A/B/C 三类 Issue 分流规则：
 
@@ -256,14 +302,14 @@ git commit -m "新增 qa-methodology skill 入口、情境模式、Browser Agent
 
 内容来源：研究方案 §5 + 设计规格 §3.4。
 
-- [ ] **Step 3: 验证**
+- [x] **Step 3: 验证**
 
 ```bash
 ls skill/qa-methodology/taxonomy.md
 ls skill/qa-methodology/issue-triage-rules.md
 ```
 
-- [ ] **Step 4: Commit**（在 QAleader repo）
+- [x] **Step 4: Commit**（在 QAleader repo）
 
 ```bash
 git add skill/qa-methodology/taxonomy.md skill/qa-methodology/issue-triage-rules.md
@@ -279,7 +325,7 @@ git commit -m "新增 QA taxonomy 分类体系和 A/B/C Issue 分流规则"
 **Files:**
 - Modify: `skill/qa-methodology/SKILL.md`
 
-- [ ] **Step 1: 在 SKILL.md 中新增"执行纪律"章节**
+- [x] **Step 1: 在 SKILL.md 中新增"执行纪律"章节**
 
 在文件索引之后、使用指引之前，新增两条执行纪律：
 
@@ -298,7 +344,7 @@ git commit -m "新增 QA taxonomy 分类体系和 A/B/C Issue 分流规则"
 
 内容来源：研究方案 §7.5（即时落盘）+ §8.3（源码读取适配规则）+ 设计规格 §3.5。
 
-- [ ] **Step 2: Commit**（在 QAleader repo）
+- [x] **Step 2: Commit**（在 QAleader repo）
 
 ```bash
 git add skill/qa-methodology/SKILL.md
@@ -316,7 +362,7 @@ git commit -m "qa-methodology skill 新增执行纪律：即时落盘 + 源码�
 - Create: `skill/qa-methodology/templates/qa-report-template.md`
 - Create: `skill/qa-methodology/templates/baseline.schema.json`
 
-- [ ] **Step 1: 创建 health-score-rubric.md**
+- [x] **Step 1: 创建 health-score-rubric.md**
 
 写入完整评分规则：
 
@@ -355,7 +401,7 @@ git commit -m "qa-methodology skill 新增执行纪律：即时落盘 + 源码�
 
 内容来源：Gstack health score rubric + 设计规格 §3.5。
 
-- [ ] **Step 2: 创建 templates/qa-report-template.md**
+- [x] **Step 2: 创建 templates/qa-report-template.md**
 
 写入完整 Markdown 报告模板，包含占位符标记 `{FIELD}`：
 
@@ -397,7 +443,7 @@ git commit -m "qa-methodology skill 新增执行纪律：即时落盘 + 源码�
 
 内容来源：Gstack `qa-report-template.md` 适配 + 设计规格 §3.6。
 
-- [ ] **Step 3: 创建 templates/baseline.schema.json**
+- [x] **Step 3: 创建 templates/baseline.schema.json**
 
 写入 JSON schema，与设计规格 §3.7 一致，但使用真实 JSON Schema 格式（`$schema`, `type`, `properties`, `required`）。
 
@@ -447,7 +493,7 @@ git commit -m "qa-methodology skill 新增执行纪律：即时落盘 + 源码�
 }
 ```
 
-- [ ] **Step 4: 验证**
+- [x] **Step 4: 验证**
 
 ```bash
 ls skill/qa-methodology/health-score-rubric.md
@@ -461,7 +507,7 @@ ls skill/qa-methodology/templates/baseline.schema.json
 node -e "JSON.parse(require('fs').readFileSync('skill/qa-methodology/templates/baseline.schema.json', 'utf8')); console.log('Valid JSON')"
 ```
 
-- [ ] **Step 5: Commit**（在 QAleader repo）
+- [x] **Step 5: Commit**（在 QAleader repo）
 
 ```bash
 git add skill/qa-methodology/health-score-rubric.md skill/qa-methodology/templates/
@@ -480,7 +526,7 @@ git commit -m "新增 Health Score 评分规则、QA 报告模板和 baseline JS
 - Create: `skill/qa-methodology/onboarding.md`
 - Create: `skill/qa-methodology/templates/qa-leader-canonical.template.md`
 
-- [ ] **Step 1: 创建 onboarding.md**
+- [x] **Step 1: 创建 onboarding.md**
 
 写入新项目接入工作流。结构（对应 spec §3.9）：
 
@@ -494,7 +540,7 @@ git commit -m "新增 Health Score 评分规则、QA 报告模板和 baseline JS
 
 内容来源：spec §3.9 + §2.3 + §2.4。
 
-- [ ] **Step 2: 创建 canonical 模板**
+- [x] **Step 2: 创建 canonical 模板**
 
 写入 `templates/qa-leader-canonical.template.md`，带 `{{...}}` 占位符的 10 节结构：
 
@@ -518,7 +564,7 @@ git commit -m "新增 Health Score 评分规则、QA 报告模板和 baseline JS
 - §7b 产品裁决类型固定为三种（接受 / 修复 / 降级跟踪），项目只能扩展不能替换基础三类
 - §8b 三层执行骨架（CR → Runner → 拟真人工）是**推荐的但可选**——项目可整层删除（标"本项目不使用本层"），但不应打乱结构。这是本 skill 跨项目复用价值的核心载体
 
-- [ ] **Step 3: 更新 SKILL.md（引用 + 外部 skill 依赖节）**
+- [x] **Step 3: 更新 SKILL.md（引用 + 外部 skill 依赖节）**
 
 两处改动：
 
@@ -531,7 +577,7 @@ git commit -m "新增 Health Score 评分规则、QA 报告模板和 baseline JS
 
 （此步与 Task 1 Step 2 的 SKILL.md 创建合并执行时，可直接把这些纳入初版 SKILL.md；若 Task 1 已执行完毕则本步是追加更新。）
 
-- [ ] **Step 4: 验证**
+- [x] **Step 4: 验证**
 
 ```bash
 ls skill/qa-methodology/onboarding.md
@@ -544,7 +590,7 @@ ls skill/qa-methodology/templates/qa-leader-canonical.template.md
 - onboarding.md 的 7 组信息清单与 template 的占位符一一对应（无遗漏字段，无孤立占位符）
 - SKILL.md 依赖节的 required/recommended 清单 ↔ onboarding §3.E 扫描依据 ↔ canonical §4b 状态表三方 1:1 对应
 
-- [ ] **Step 5: Commit**（在 QAleader repo）
+- [x] **Step 5: Commit**（在 QAleader repo）
 
 ```bash
 git add skill/qa-methodology/onboarding.md skill/qa-methodology/templates/qa-leader-canonical.template.md skill/qa-methodology/SKILL.md
