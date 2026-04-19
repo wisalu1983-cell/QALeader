@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "QA Baseline",
+  "description": "结构化 QA 一轮结果的 baseline 快照。由 qa-methodology skill 定义，跨项目通用。",
+  "type": "object",
+  "required": [
+    "date",
+    "scope",
+    "mode",
+    "intensity",
+    "healthScore",
+    "categoryScores",
+    "issues"
+  ],
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "本轮 QA 执行日期，YYYY-MM-DD"
+    },
+    "scope": {
+      "type": "string",
+      "description": "本轮覆盖范围的简述，如 'full app' / 'checkout flow' / 'branch: feature/x'"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["explore", "diff-aware", "regression", "human-judgment"],
+      "description": "情境模式，见 qa-methodology/context-modes.md"
+    },
+    "intensity": {
+      "type": "string",
+      "enum": ["quick", "full"],
+      "description": "执行强度，见 qa-methodology/execution-intensity.md"
+    },
+    "branch": {
+      "type": "string",
+      "description": "被测代码所在 git 分支"
+    },
+    "commit": {
+      "type": "string",
+      "description": "被测代码的 commit SHA"
+    },
+    "healthScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "综合健康分，按 health-score-rubric.md 加权计算"
+    },
+    "categoryScores": {
+      "type": "object",
+      "description": "8 个 category 的分项分，每项 0-100",
+      "required": [
+        "console",
+        "functional",
+        "ux",
+        "accessibility",
+        "visual",
+        "performance",
+        "links",
+        "content"
+      ],
+      "properties": {
+        "console": { "type": "number", "minimum": 0, "maximum": 100 },
+        "functional": { "type": "number", "minimum": 0, "maximum": 100 },
+        "ux": { "type": "number", "minimum": 0, "maximum": 100 },
+        "accessibility": { "type": "number", "minimum": 0, "maximum": 100 },
+        "visual": { "type": "number", "minimum": 0, "maximum": 100 },
+        "performance": { "type": "number", "minimum": 0, "maximum": 100 },
+        "links": { "type": "number", "minimum": 0, "maximum": 100 },
+        "content": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "description": "本轮发现的 issue 列表",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "severity", "category", "triageClass"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "issue 编号，如 ISSUE-001"
+          },
+          "title": {
+            "type": "string",
+            "description": "短标题"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2", "P3"],
+            "description": "严重度，对应 critical/high/medium/low"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "visual",
+              "functional",
+              "ux",
+              "content",
+              "performance",
+              "console",
+              "accessibility"
+            ],
+            "description": "分类，见 qa-methodology/taxonomy.md"
+          },
+          "triageClass": {
+            "type": "string",
+            "enum": ["A", "B", "C"],
+            "description": "分流类型，见 qa-methodology/issue-triage-rules.md"
+          },
+          "url": {
+            "type": "string",
+            "description": "发生位置（页面 URL 或模块路径）"
+          },
+          "description": {
+            "type": "string",
+            "description": "现象描述，不承诺修法"
+          }
+        }
+      }
+    },
+    "fixes": {
+      "type": "array",
+      "description": "Phase 4 Fix Loop 启用后填写，Phase 1 阶段保持空数组或省略",
+      "items": {
+        "type": "object",
+        "required": ["issueId", "status"],
+        "properties": {
+          "issueId": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["verified", "best-effort", "reverted", "deferred"]
+          },
+          "commit": { "type": "string" },
+          "filesChanged": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
