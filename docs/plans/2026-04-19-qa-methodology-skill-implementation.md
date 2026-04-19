@@ -9,7 +9,9 @@
 
 **Goal:** 完整实现 QA 方法论升级的全 5 Phase 路线图。Phase 1 新建通用 qa-methodology skill + 改造 qa-leader；Phase 2 稳住 Playwright 模式化；Phase 3 补 Browser Agent；Phase 4 A 类 Fix Loop；Phase 5 Provider 生态扩展（只面向 webapp，见 spec §1 适用范围）。
 
-**Architecture:** qa-methodology 作为独立 skill 在 `E:\Projects\QALeader\skill\qa-methodology\` 下开发（见 spec §2.5），不含任何项目专属内容。qa-leader-canonical.md 保持项目编排器角色，新增情境分流步骤并引用 qa-methodology skill。SKILL.md 和 .mdc 从 canonical 同步生成。后续 Phase 在此骨架上逐步补充 runner 和 fix loop 能力。
+**Architecture:** qa-methodology 作为独立 skill 在 `E:\Projects\QALeader\skill\qa-methodology\` 下开发（见 spec §2.5），不含任何项目专属内容。qa-leader-canonical.md 保持项目编排器角色，新增情境分流步骤并引用 qa-methodology skill。Phase 1 ~ Phase 4 只在 Cursor 渠道下开发验证，`.mdc` 从 canonical 同步生成；Claude Code 渠道的 SKILL.md 衍生与发布延后到 Phase 5 之后作为独立适配阶段。后续 Phase 在此骨架上逐步补充 runner 和 fix loop 能力。
+
+**渠道策略:** Phase 1 ~ Phase 4 主渠道 = Cursor，所有"开发 → 同步到全局 → MathQuest 验收"的回路只经过 `~/.cursor/skills/local/` 和 `.cursor/rules/`。Claude Code 渠道（`~/.claude/skills/` + MathQuest 侧 `.claude/skills/qa-leader/SKILL.md`）的适配统一放在 Phase 5 之后作为 Claude Code 适配阶段执行，避免 Phase 1 ~ Phase 4 过程中两个渠道同时维护导致的一致性负担。
 
 **Tech Stack:** Phase 1 为 Markdown + JSON schema；Phase 2 涉及 Playwright 脚本改造；Phase 3 涉及 Node.js + Playwright API 开发；Phase 4 涉及 qa-leader 编排逻辑扩展。
 
@@ -20,14 +22,14 @@
 | Task | 执行地 | 说明 |
 |------|--------|------|
 | Task 1 ~ 3.5 | **QAleader repo**（`E:\Projects\QALeader\`） | 开发 qa-methodology skill 本体文件（含 onboarding 与编排器模板） |
-| Task 4 ~ 6 | **MathQuest repo**（`E:\Projects\MathQuest\`） | 改造项目编排器 canonical、SKILL.md、.mdc、计划索引 |
-| Task 6.5（新增）| 两处之间 | 把 QAleader 开发完的 skill 同步到 MathQuest（复制或软链） |
-| Task 7 验收门 | **MathQuest repo** | 在 MathQuest 上跑一轮 QA 验证方法论 |
-| Phase 5 Task P5-1 | 从 QAleader → 用户全局目录 | 发布到 `~/.cursor/skills/local/` 和 `~/.claude/skills/` |
+| Task 4 ~ 6 | **MathQuest repo**（`E:\Projects\MathQuest\`） | 改造项目编排器 canonical、`.cursor/rules/qa-leader.mdc`、计划索引（`.claude/skills/qa-leader/SKILL.md` 延后到 Claude Code 适配阶段） |
+| Task 7 验收门 | **MathQuest repo**（且在启动前跑 Step 0 把三个 skill 从 QAleader repo 手动同步到 `~/.cursor/skills/local/`） | 在 MathQuest 上跑一轮 QA 验证方法论（Cursor 渠道） |
+| Phase 5 Task P5-1 | 从 QAleader → 用户全局目录 | 先发布到 `~/.cursor/skills/local/`；Claude Code 渠道（`~/.claude/skills/`）延后 |
+| Claude Code 适配阶段（Phase 5 之后，独立阶段） | 两处都改 | 生成 MathQuest 侧 `.claude/skills/qa-leader/SKILL.md`、发布 skill 到 `~/.claude/skills/`、并在 MathQuest 上跑一轮 Claude Code 渠道验收 |
 
 **路径约定**：
 - 开发动作（Create/Modify/mkdir/git add）：QAleader repo 内一律写相对路径 `skill/qa-methodology/...`
-- MathQuest canonical 里的引用路径（如 `> 📖 ...:` 行）：写 `.claude/skills/qa-methodology/...`，假定 skill 已通过 Task 6.5 同步到位
+- MathQuest canonical 里的方法论引用路径（如 `> 📖 ...:` 行）：Phase 1 ~ Phase 4 一律写 Cursor 全局路径 `~/.cursor/skills/local/qa-methodology/...`（skill 内容已通过 Task 7 Step 0 同步到该位置）。Claude Code 适配阶段启动后再评估是否需要改成跨渠道通用措辞。
 
 ---
 
@@ -74,8 +76,8 @@
 | 文件 | 改动 |
 |------|------|
 | `QA/qa-leader-canonical.md` | 新增步骤 0.5 + 第二层改名 + 缺陷分流扩展 + 汇总步骤 |
-| `.claude/skills/qa-leader/SKILL.md` | 从 canonical 同步重新生成 |
-| `.cursor/rules/qa-leader.mdc` | 从 canonical 同步重新生成 |
+| `.cursor/rules/qa-leader.mdc` | 从 canonical 同步重新生成（Phase 1 主渠道产物） |
+| `.claude/skills/qa-leader/SKILL.md` | **延后到 Claude Code 适配阶段**（Phase 5 之后）再从 canonical 同步生成 |
 | `ProjectManager/Plan/README.md` | 索引本计划 |
 
 ---
@@ -555,7 +557,7 @@ git commit -m "新增 onboarding 工作流、canonical 模板（含推荐执行�
 
 > 执行地：MathQuest repo（`E:\Projects\MathQuest\`）
 >
-> **前置条件**：本 Task 修改 MathQuest 的项目编排器，其中会引用 `.claude/skills/qa-methodology/...`。这要求 Task 6.5 已完成（skill 从 QAleader repo 同步到 MathQuest）。若仅做设计评审、不跑验收门，可先写引用路径、Task 6.5 延后执行。
+> **前置条件**：本 Task 修改 MathQuest 的项目编排器，其中会引用方法论 skill。skill 的物理同步由 Task 7 Step 0 在验收门启动前执行；若仅做设计评审、不跑验收门，可先只写引用路径，Task 7 Step 0 届时再执行。
 
 **Files:**
 - Modify: `QA/qa-leader-canonical.md`
@@ -596,8 +598,8 @@ git commit -m "新增 onboarding 工作流、canonical 模板（含推荐执行�
 
 两个维度独立判断后，组合查下表确定具体 runner：
 
-> 📖 情境模式详细定义：`.claude/skills/qa-methodology/context-modes.md`
-> 📖 执行强度详细定义：`.claude/skills/qa-methodology/execution-intensity.md`
+> 📖 情境模式详细定义：`~/.cursor/skills/local/qa-methodology/context-modes.md`
+> 📖 执行强度详细定义：`~/.cursor/skills/local/qa-methodology/execution-intensity.md`
 
 ### 情境 → runner 映射（本项目，Phase 1-2 降级方案）
 
@@ -628,7 +630,7 @@ git commit -m "新增 onboarding 工作流、canonical 模板（含推荐执行�
 | gstack qa-only（可选） | 浏览器通用扫描 | explore |
 
 ### 环境适配
-（保留现有 Cursor / Claude Code 环境适配表）
+（Phase 1 ~ Phase 4 主渠道为 Cursor；Claude Code 环境适配表保留为遗产，在 Claude Code 适配阶段重新核对）
 ```
 
 - [ ] **Step 3: 扩展缺陷流转规范**
@@ -643,8 +645,8 @@ git commit -m "新增 onboarding 工作流、canonical 模板（含推荐执行�
 并在"发现阶段"末尾添加引用：
 
 ```markdown
-> 📖 Category 和 Severity 定义：`.claude/skills/qa-methodology/taxonomy.md`
-> 📖 A/B/C 分流规则：`.claude/skills/qa-methodology/issue-triage-rules.md`
+> 📖 Category 和 Severity 定义：`~/.cursor/skills/local/qa-methodology/taxonomy.md`
+> 📖 A/B/C 分流规则：`~/.cursor/skills/local/qa-methodology/issue-triage-rules.md`
 ```
 
 在"产品裁决阶段"之前新增一段：
@@ -668,11 +670,11 @@ QA 发现问题后，先按 A/B/C 规则分流：
 
 每轮 QA 完成后，除按现有规范回写文档外，还需产出：
 
-1. **结构化 QA 报告**：按 `.claude/skills/qa-methodology/templates/qa-report-template.md` 模板输出，存入 `ProjectManager/QA/<date>-<tag>/qa-report.md`
-2. **Baseline JSON**：按 `.claude/skills/qa-methodology/templates/baseline.schema.json` 输出，存入 `ProjectManager/QA/<date>-<tag>/baseline.json`
-3. **Health Score**：按 `.claude/skills/qa-methodology/health-score-rubric.md` 计算，写入报告和 baseline
+1. **结构化 QA 报告**：按 `~/.cursor/skills/local/qa-methodology/templates/qa-report-template.md` 模板输出，存入 `ProjectManager/QA/<date>-<tag>/qa-report.md`
+2. **Baseline JSON**：按 `~/.cursor/skills/local/qa-methodology/templates/baseline.schema.json` 输出，存入 `ProjectManager/QA/<date>-<tag>/baseline.json`
+3. **Health Score**：按 `~/.cursor/skills/local/qa-methodology/health-score-rubric.md` 计算，写入报告和 baseline
 
-> 📖 评分规则：`.claude/skills/qa-methodology/health-score-rubric.md`
+> 📖 评分规则：`~/.cursor/skills/local/qa-methodology/health-score-rubric.md`
 ```
 
 更新执行编排流程图为：
@@ -700,7 +702,7 @@ QA 发现问题后，先按 A/B/C 规则分流：
 - 第二层标题已改为"Runner 执行"
 - 缺陷流转新增了 category 和分流类型字段
 - 汇总步骤位于执行编排末尾
-- 所有 methodology 引用路径正确（`.claude/skills/qa-methodology/...`）
+- 所有 methodology 引用路径正确（`~/.cursor/skills/local/qa-methodology/...`，Phase 1 主渠道路径）
 
 - [ ] **Step 6: Commit**（在 MathQuest repo）
 
@@ -711,31 +713,16 @@ git commit -m "更新 qa-leader 编排器：新增情境分流、runner 层抽�
 
 ---
 
-### Task 5: 同步 SKILL.md 和 .mdc
+### Task 5: 同步 .mdc（Cursor 渠道）
 
 > 执行地：MathQuest repo
+>
+> **渠道说明**：Phase 1 主渠道为 Cursor，本 Task 只同步 `.cursor/rules/qa-leader.mdc`。MathQuest 侧 `.claude/skills/qa-leader/SKILL.md` 的同步延后到 **Claude Code 适配阶段**（Phase 5 之后）执行，内容模板见下方"[延后] Claude Code 渠道同步步骤"。
 
 **Files:**
-- Modify: `.claude/skills/qa-leader/SKILL.md`
 - Modify: `.cursor/rules/qa-leader.mdc`
 
-- [ ] **Step 1: 更新 .claude/skills/qa-leader/SKILL.md**
-
-从 `QA/qa-leader-canonical.md` 复制全部内容，保留现有 YAML frontmatter 不变：
-
-```yaml
----
-name: qa-leader
-description: |
-  math-quest 项目 QA Leader 编排器：测试用例设计、三层 QA 流程
-  （Code Review → Runner 执行 → 拟真人工）、缺陷分流与文档回写。
-  触发词：QA、测试、视觉QA、体验测试、拟真QA、跑一轮QA、全量测试。
----
-```
-
-注意 description 中"自动化"已改为"Runner 执行"。
-
-- [ ] **Step 2: 更新 .cursor/rules/qa-leader.mdc**
+- [ ] **Step 1: 更新 .cursor/rules/qa-leader.mdc**
 
 从 `QA/qa-leader-canonical.md` 复制全部内容，保留现有 frontmatter 不变：
 
@@ -752,15 +739,47 @@ globs:
 
 注意 description 中"自动化"已改为"Runner 执行"。
 
-- [ ] **Step 3: 验证三处内容一致**
+- [ ] **Step 2: 验证两处内容一致**
 
-确认 `QA/qa-leader-canonical.md` 的正文内容与 `.claude/skills/qa-leader/SKILL.md` 和 `.cursor/rules/qa-leader.mdc` 的正文内容完全一致（仅 frontmatter 不同）。
+确认 `QA/qa-leader-canonical.md` 的正文内容与 `.cursor/rules/qa-leader.mdc` 的正文内容完全一致（仅 frontmatter 不同）。
 
-- [ ] **Step 4: Commit**（在 MathQuest repo）
+- [ ] **Step 3: Commit**（在 MathQuest repo）
 
 ```bash
-git add .claude/skills/qa-leader/SKILL.md .cursor/rules/qa-leader.mdc
-git commit -m "同步 qa-leader SKILL.md 和 .mdc：对齐 canonical 新增的情境分流和方法论引用"
+git add .cursor/rules/qa-leader.mdc
+git commit -m "同步 qa-leader .mdc（Cursor 渠道）：对齐 canonical 新增的情境分流和方法论引用"
+```
+
+---
+
+#### [延后] Claude Code 渠道同步步骤（Claude Code 适配阶段启动时回到此处执行）
+
+> 触发时机：Phase 5 Task P5-1 完成后、Claude Code 适配阶段启动时。
+> 执行地：MathQuest repo。
+
+- [ ] **Step D1: 更新 `.claude/skills/qa-leader/SKILL.md`**
+
+从 `QA/qa-leader-canonical.md` 复制全部内容，保留现有 YAML frontmatter 不变：
+
+```yaml
+---
+name: qa-leader
+description: |
+  math-quest 项目 QA Leader 编排器：测试用例设计、三层 QA 流程
+  （Code Review → Runner 执行 → 拟真人工）、缺陷分流与文档回写。
+  触发词：QA、测试、视觉QA、体验测试、拟真QA、跑一轮QA、全量测试。
+---
+```
+
+- [ ] **Step D2: 三方对齐校验**
+
+确认 `QA/qa-leader-canonical.md`、`.cursor/rules/qa-leader.mdc`、`.claude/skills/qa-leader/SKILL.md` 三处正文完全一致（仅 frontmatter 不同）。若 Phase 1 ~ Phase 4 期间 canonical 有增量修改，需把所有增量补到 SKILL.md。
+
+- [ ] **Step D3: Commit**（在 MathQuest repo）
+
+```bash
+git add .claude/skills/qa-leader/SKILL.md
+git commit -m "同步 qa-leader SKILL.md（Claude Code 渠道）：追平 canonical 的情境分流与方法论引用"
 ```
 
 ---
@@ -789,71 +808,35 @@ git commit -m "在计划索引中登记 QA methodology skill 实施计划"
 
 ---
 
-### Task 6.5: 开发期同步 qa-methodology 到 MathQuest
-
-> 执行地：两个 repo 之间
->
-> **目的**：Phase 1 期间 qa-methodology 还在 QAleader repo 开发，尚未发布到全局。为让 MathQuest 的 qa-leader 能引用它（Task 7 验收门必需），需要先把 skill 同步到 MathQuest 项目能识别的路径。
->
-> 本 Task 是 Phase 1 的临时工程措施。Phase 5 正式发布到全局 skill 目录后，本 Task 的复制/软链可以撤除。
-
-**Files:**
-- Create（在 MathQuest）: `.claude/skills/qa-methodology/` 目录及全部文件（= QAleader repo 中 `skill/qa-methodology/` 的内容）
-
-- [ ] **Step 1: 选择同步方式**
-
-二选一：
-
-| 方式 | 命令 | 适用 |
-|------|------|------|
-| **复制**（推荐开发期） | `robocopy E:\Projects\QALeader\skill\qa-methodology E:\Projects\MathQuest\.claude\skills\qa-methodology /MIR` | 简单、跨文件系统兼容；但每次 QAleader 改动后要重跑 |
-| **软链**（磁盘上已支持） | PowerShell 管理员模式：`New-Item -ItemType SymbolicLink -Path E:\Projects\MathQuest\.claude\skills\qa-methodology -Target E:\Projects\QALeader\skill\qa-methodology` | 自动同步，但需要管理员权限 |
-
-首次接入推荐用"复制"方式；Phase 1-2 期间每当 QAleader skill 改动较大后重跑一次。
-
-- [ ] **Step 2: 验证 MathQuest 能识别 skill**
-
-```bash
-cd E:\Projects\MathQuest
-ls .claude\skills\qa-methodology\SKILL.md
-```
-
-文件存在即算同步成功。是否被 Claude Code/Cursor 正确识别要等 Task 7 验收门里实测。
-
-- [ ] **Step 3: 决定 MathQuest 侧 .claude/skills/qa-methodology/ 是否入 git**
-
-两种策略：
-
-- **入 git**：跟随 MathQuest 仓一起提交。优点：MathQuest 历史清晰可回放；缺点：QAleader 和 MathQuest 两处都有 skill 副本，修改点分裂。
-- **不入 git**（推荐）：在 MathQuest 的 `.gitignore` 中加一行 `.claude/skills/qa-methodology/`。副本只作运行时依赖，不进版本控制。QAleader repo 保持唯一 single source of truth。
-
-**本计划采用"不入 git"策略**。在 Step 4 更新 `.gitignore`。
-
-- [ ] **Step 4: 更新 MathQuest 的 .gitignore**
-
-在 `E:\Projects\MathQuest\.gitignore` 末尾追加：
-
-```
-# qa-methodology skill 副本（开发期同步自 QAleader repo，不入 MathQuest 版本）
-.claude/skills/qa-methodology/
-```
-
-- [ ] **Step 5: Commit**（在 MathQuest repo）
-
-```bash
-git add .gitignore
-git commit -m "忽略从 QAleader 同步来的 qa-methodology skill 副本"
-```
-
-注意：本 Task 不需要在 QAleader repo 提交任何内容（QAleader 的 skill 文件由 Task 1-3 提交过）。
-
----
-
 ### Task 7: Phase 1 验收门
 
-> 执行地：MathQuest repo（skill 副本已通过 Task 6.5 同步就位）
+> 执行地：MathQuest repo（跑验证之前先执行 Step 0 把三个 skill 同步到 `~/.cursor/skills/local/`）
 
 Phase 1 的所有文件就绪后，必须通过验收门才能进入 Phase 2。
+
+- [ ] **Step 0: 跑 QA 前把三个 skill 从 QAleader repo 同步到 Cursor 全局目录**
+
+> 背景：qa-methodology 还在 QAleader repo 里开发，尚未发布到全局（全局发布是 Phase 5 Task P5-1 做的事）。本 Step 是 Phase 1 ~ Phase 4 期间跑任何 QA 验证前的临时同步动作——让 Cursor 能从 `~/.cursor/skills/local/` 加载到最新的 skill 内容。
+>
+> **主渠道说明**：Phase 1 只走 Cursor 渠道，同步目标是 `~/.cursor/skills/local/`（用户级全局路径，不是 MathQuest 项目内路径）。Claude Code 渠道的适配延后到 Phase 5 发布前再做。
+>
+> **不封装脚本的说明**：当前不把下面三条 robocopy 命令封装成 PowerShell 脚本，每次改完 skill 就手动跑三条。未来若觉得手动跑太烦，再回头封装成 `sync-to-cursor-local.ps1`。
+
+在 PowerShell 里依次执行：
+
+```powershell
+robocopy E:\Projects\QALeader\skill\qa-methodology       $HOME\.cursor\skills\local\qa-methodology       /MIR
+robocopy E:\Projects\QALeader\skill\agent-as-user-qa     $HOME\.cursor\skills\local\agent-as-user-qa     /MIR
+robocopy E:\Projects\QALeader\skill\visual-screenshot-qa $HOME\.cursor\skills\local\visual-screenshot-qa /MIR
+```
+
+执行完毕后确认三个目标目录都有最新内容：
+
+```powershell
+Get-ChildItem $HOME\.cursor\skills\local\qa-methodology, $HOME\.cursor\skills\local\agent-as-user-qa, $HOME\.cursor\skills\local\visual-screenshot-qa
+```
+
+此 Step 不产生 commit。
 
 - [ ] **Step 1: 执行一轮实际 QA session**
 
@@ -939,7 +922,7 @@ git commit -m "Phase 1 验收门通过：首轮结构化 QA 验证方法论可�
 - `diff-aware + full` → 运行 diff-aware 范围识别 → 只跑受影响用例
 - `diff-aware + quick` → 只检查变更页面加载 + console
 
-- [ ] **Step 4: 同步 SKILL.md 和 .mdc**
+- [ ] **Step 4: 同步 `.cursor/rules/qa-leader.mdc`**（Claude Code 渠道的 `.claude/skills/qa-leader/SKILL.md` 延后到 Claude Code 适配阶段）
 
 - [ ] **Step 5: Commit**
 
@@ -1032,7 +1015,7 @@ PoC 目标：在 MathQuest dev server 上走通"打开首页→点击关卡→�
 - 输出结构化报告 + baseline
 - 与 Phase 2 baseline 对比
 
-- [ ] **Step 5: 同步 SKILL.md / .mdc + Commit**
+- [ ] **Step 5: 同步 `.cursor/rules/qa-leader.mdc` + Commit**（Claude Code 渠道的 SKILL.md 延后到 Claude Code 适配阶段）
 
 ---
 
@@ -1092,7 +1075,7 @@ baseline JSON 新增 `fixes` 数组字段：
 A 类 Issue 的状态流转增加：
 - `⬜ 待修复` → `🔧 自动修复中` → `✅ verified` / `⚠️ best-effort` / `↩️ reverted` / `⏸️ deferred`
 
-- [ ] **Step 3: 同步 SKILL.md / .mdc + Commit**
+- [ ] **Step 3: 同步 `.cursor/rules/qa-leader.mdc` + Commit**（Claude Code 渠道的 SKILL.md 延后到 Claude Code 适配阶段）
 
 ### Task P4-3: Fix Loop 端到端验证
 
@@ -1118,27 +1101,47 @@ A 类 Issue 的状态流转增加：
 >
 > **前提**：qa-methodology skill 经过 MathQuest 至少一轮完整 QA session 验证（spec §2.5 发布条件）。
 
-- [ ] **Step 1: 发布到 Cursor 全局 skill 目录**
+- [ ] **Step 1: 发布到 Cursor 全局 skill 目录**（三个 skill 都发：qa-methodology、agent-as-user-qa、visual-screenshot-qa）
 
 ```powershell
 robocopy E:\Projects\QALeader\skill\qa-methodology $HOME\.cursor\skills\local\qa-methodology /MIR
+robocopy E:\Projects\QALeader\skill\agent-as-user-qa $HOME\.cursor\skills\local\agent-as-user-qa /MIR
+robocopy E:\Projects\QALeader\skill\visual-screenshot-qa $HOME\.cursor\skills\local\visual-screenshot-qa /MIR
 ```
 
-- [ ] **Step 2: 发布到 Claude Code 全局 skill 目录**
+- [ ] **Step 2: [延后] 发布到 Claude Code 全局 skill 目录**
 
-```powershell
-robocopy E:\Projects\QALeader\skill\qa-methodology $HOME\.claude\skills\qa-methodology /MIR
-```
+> **本 Step 延后到 Claude Code 适配阶段执行。**
+>
+> 理由：Phase 1 ~ Phase 4 主渠道策略是"只走 Cursor"，Claude Code 渠道从未在开发/验收闭环内接受过测试，此时直接发布到 `~/.claude/skills/` 没有验收证据支撑。Claude Code 适配阶段启动时再执行。
+>
+> 适配阶段启动时执行：
+>
+> ```powershell
+> robocopy E:\Projects\QALeader\skill\qa-methodology $HOME\.claude\skills\qa-methodology /MIR
+> robocopy E:\Projects\QALeader\skill\agent-as-user-qa $HOME\.claude\skills\agent-as-user-qa /MIR
+> robocopy E:\Projects\QALeader\skill\visual-screenshot-qa $HOME\.claude\skills\visual-screenshot-qa /MIR
+> ```
 
-- [ ] **Step 3: 撤除 MathQuest 侧的 skill 副本**
+- [ ] **Step 3: 过渡副本一致性核对**
 
-QAleader 已发布到全局后，MathQuest 不再需要 `.claude/skills/qa-methodology/` 本地副本：
-
-```powershell
-Remove-Item E:\Projects\MathQuest\.claude\skills\qa-methodology -Recurse -Force
-```
-
-然后从 MathQuest 的 `.gitignore` 移除对应行（Task 6.5 Step 4 添加的）。
+> 历史背景：Phase 1 ~ Phase 4 期间，Task 7 Step 0 会反复把三个 skill 从 QAleader repo 手动同步到 `~/.cursor/skills/local/` 作为开发期过渡。Phase 5 Step 1 已经是 Cursor 渠道的正式发布（同一目标目录 `~/.cursor/skills/local/`），过渡副本和正式发布版内容天然一致，无需额外撤除。本 Step 只做一次对账校验即可。
+>
+> 校验命令：
+>
+> ```powershell
+> robocopy E:\Projects\QALeader\skill\qa-methodology $HOME\.cursor\skills\local\qa-methodology /L /MIR
+> ```
+>
+> （`/L` 只列差异不实际复制）预期输出无差异文件。
+>
+> 若 MathQuest 项目内部曾经手工放过 `.claude/skills/qa-methodology/` 副本（现行 plan 未涉及此做法，本 Step 默认不执行；仅作为兜底保留）：
+>
+> ```powershell
+> if (Test-Path E:\Projects\MathQuest\.claude\skills\qa-methodology) {
+>     Remove-Item E:\Projects\MathQuest\.claude\skills\qa-methodology -Recurse -Force
+> }
+> ```
 
 - [ ] **Step 4: 验证 MathQuest 仍能引用 skill（走全局路径）**
 
