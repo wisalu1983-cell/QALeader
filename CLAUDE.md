@@ -16,12 +16,9 @@
 QALeader/
 ├── CLAUDE.md                          # 本文件
 ├── docs/
-│   ├── specs/                         # 设计规格（从 MathQuest 复制）
-│   │   └── 2026-04-19-qa-leader-methodology-upgrade-design.md
-│   └── plans/                         # 实施计划（从 MathQuest 复制）
-│       └── 2026-04-19-qa-methodology-skill-implementation.md
-├── research/                          # 研究资料（从 MathQuest 移入）
-│   ├── 2026-04-18-gstack-qa-absorption-plan.md
+│   ├── specs/                         # 设计规格
+│   └── plans/                         # 实施计划
+├── research/                          # 研究资料
 │   └── GstackResource/               # Gstack 原始参考资源
 ├── reference/                         # MathQuest 当前态快照（只读参考）
 │   ├── qa-leader-canonical.md         # 当前 MathQuest QA 编排器
@@ -29,15 +26,6 @@ QALeader/
 │   └── qa-leader.mdc                  # 当前 Cursor 规则
 └── skill/                             # 开发工作区
     └── qa-methodology/                # 新建的通用方法论 skill
-        ├── SKILL.md
-        ├── context-modes.md
-        ├── execution-intensity.md
-        ├── taxonomy.md
-        ├── issue-triage-rules.md
-        ├── health-score-rubric.md
-        └── templates/
-            ├── qa-report-template.md
-            └── baseline.schema.json
 ```
 
 ---
