@@ -7,11 +7,27 @@
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 完整实现 QA 方法论升级的全 5 Phase 路线图。Phase 1 新建通用 qa-methodology skill + 改造 qa-leader；Phase 2 稳住 Playwright 模式化；Phase 3 补 Browser Agent；Phase 4 A 类 Fix Loop；Phase 5 Provider 生态扩展。
+**Goal:** 完整实现 QA 方法论升级的全 5 Phase 路线图。Phase 1 新建通用 qa-methodology skill + 改造 qa-leader；Phase 2 稳住 Playwright 模式化；Phase 3 补 Browser Agent；Phase 4 A 类 Fix Loop；Phase 5 Provider 生态扩展（只面向 webapp，见 spec §1 适用范围）。
 
-**Architecture:** qa-methodology 作为独立 skill 存放在 `.claude/skills/qa-methodology/`，不含任何项目专属内容。qa-leader-canonical.md 保持项目编排器角色，新增情境分流步骤并引用 qa-methodology skill。SKILL.md 和 .mdc 从 canonical 同步生成。后续 Phase 在此骨架上逐步补充 runner 和 fix loop 能力。
+**Architecture:** qa-methodology 作为独立 skill 在 `E:\Projects\QALeader\skill\qa-methodology\` 下开发（见 spec §2.5），不含任何项目专属内容。qa-leader-canonical.md 保持项目编排器角色，新增情境分流步骤并引用 qa-methodology skill。SKILL.md 和 .mdc 从 canonical 同步生成。后续 Phase 在此骨架上逐步补充 runner 和 fix loop 能力。
 
 **Tech Stack:** Phase 1 为 Markdown + JSON schema；Phase 2 涉及 Playwright 脚本改造；Phase 3 涉及 Node.js + Playwright API 开发；Phase 4 涉及 qa-leader 编排逻辑扩展。
+
+### 执行地约定
+
+本计划涉及两个 repo，每个 Task 必须在正确的 repo 内执行：
+
+| Task | 执行地 | 说明 |
+|------|--------|------|
+| Task 1 ~ 3.5 | **QAleader repo**（`E:\Projects\QALeader\`） | 开发 qa-methodology skill 本体文件（含 onboarding 与编排器模板） |
+| Task 4 ~ 6 | **MathQuest repo**（`E:\Projects\MathQuest\`） | 改造项目编排器 canonical、SKILL.md、.mdc、计划索引 |
+| Task 6.5（新增）| 两处之间 | 把 QAleader 开发完的 skill 同步到 MathQuest（复制或软链） |
+| Task 7 验收门 | **MathQuest repo** | 在 MathQuest 上跑一轮 QA 验证方法论 |
+| Phase 5 Task P5-1 | 从 QAleader → 用户全局目录 | 发布到 `~/.cursor/skills/local/` 和 `~/.claude/skills/` |
+
+**路径约定**：
+- 开发动作（Create/Modify/mkdir/git add）：QAleader repo 内一律写相对路径 `skill/qa-methodology/...`
+- MathQuest canonical 里的引用路径（如 `> 📖 ...:` 行）：写 `.claude/skills/qa-methodology/...`，假定 skill 已通过 Task 6.5 同步到位
 
 ---
 
@@ -37,20 +53,23 @@
 
 ## 二、文件结构
 
-### 新建文件
+### 新建文件（在 QAleader repo 下）
 
 | 文件 | 职责 |
 |------|------|
-| `.claude/skills/qa-methodology/SKILL.md` | skill 入口：方法论概述 + 术语表 + 使用指引 |
-| `.claude/skills/qa-methodology/context-modes.md` | 4 种 QA 情境模式定义 |
-| `.claude/skills/qa-methodology/execution-intensity.md` | quick / full 执行强度 |
-| `.claude/skills/qa-methodology/taxonomy.md` | 7 类 category + 4 级 severity + 逐页检查清单 |
-| `.claude/skills/qa-methodology/issue-triage-rules.md` | A/B/C 三类 Issue 分流规则 |
-| `.claude/skills/qa-methodology/health-score-rubric.md` | 分项评分 + 权重 + 计算公式 |
-| `.claude/skills/qa-methodology/templates/qa-report-template.md` | 结构化 QA 报告模板 |
-| `.claude/skills/qa-methodology/templates/baseline.schema.json` | baseline JSON schema |
+| `skill/qa-methodology/SKILL.md` | skill 入口：方法论概述 + 术语表 + 使用指引 |
+| `skill/qa-methodology/context-modes.md` | 4 种 QA 情境模式定义 |
+| `skill/qa-methodology/browser-capabilities.md` | Browser Agent 执行腿的 8 组必需能力（webapp 专用） |
+| `skill/qa-methodology/execution-intensity.md` | quick / full 执行强度 |
+| `skill/qa-methodology/taxonomy.md` | 7 类 category + 4 级 severity + 逐页检查清单 |
+| `skill/qa-methodology/issue-triage-rules.md` | A/B/C 三类 Issue 分流规则 |
+| `skill/qa-methodology/health-score-rubric.md` | 分项评分 + 权重 + 计算公式 |
+| `skill/qa-methodology/onboarding.md` | 新项目接入工作流（必需输入清单 + 生成步骤） |
+| `skill/qa-methodology/templates/qa-report-template.md` | 结构化 QA 报告模板 |
+| `skill/qa-methodology/templates/qa-leader-canonical.template.md` | 项目编排器 canonical.md 模板（含占位符） |
+| `skill/qa-methodology/templates/baseline.schema.json` | baseline JSON schema |
 
-### 修改文件
+### 修改文件（在 MathQuest repo 下）
 
 | 文件 | 改动 |
 |------|------|
@@ -65,15 +84,18 @@
 
 ### Task 1: 创建 qa-methodology skill 入口 + 情境模式 + 执行强度
 
+> 执行地：QAleader repo（`E:\Projects\QALeader\`）
+
 **Files:**
-- Create: `.claude/skills/qa-methodology/SKILL.md`
-- Create: `.claude/skills/qa-methodology/context-modes.md`
-- Create: `.claude/skills/qa-methodology/execution-intensity.md`
+- Create: `skill/qa-methodology/SKILL.md`
+- Create: `skill/qa-methodology/context-modes.md`
+- Create: `skill/qa-methodology/browser-capabilities.md`
+- Create: `skill/qa-methodology/execution-intensity.md`
 
 - [ ] **Step 1: 创建目录结构**
 
 ```bash
-mkdir -p .claude/skills/qa-methodology/templates
+mkdir -p skill/qa-methodology/templates
 ```
 
 - [ ] **Step 2: 创建 SKILL.md**
@@ -84,6 +106,7 @@ mkdir -p .claude/skills/qa-methodology/templates
 - 术语表：context mode, execution intensity, taxonomy, health score, baseline, triage class
 - 使用指引：说明本 skill 作为方法论参考被项目编排器引用，agent 执行 QA 时按需读取各子文件
 - 文件索引：列出所有子文件及其用途
+- **外部 skill 依赖节**（位于"与项目编排器的边界"节之前）：required 3 项（`agent-as-user-qa` / `visual-screenshot-qa` / Browser Agent Phase 3+）+ recommended 5 项（`requesting-code-review` / `code-review` plugin / `webapp-testing` / `test-driven-development` / `verification-before-completion`），每项注明用途、调用层级、缺失影响或替代方案。本节与 onboarding §3.E 和 canonical 模板 §4b 三方 1:1 对齐。
 
 SKILL.md 的 frontmatter：
 
@@ -130,9 +153,22 @@ Browser Agent（交互式浏览器）适合的场景：
 | regression | Playwright + Vitest | 同左 |
 | human-judgment | agent-as-user-qa + visual-screenshot-qa | Browser Agent + agent-as-user-qa |
 
-注明 Browser Agent 定义和 Phase 1-2 的能力缺口。
+**注意**：本文件不再内联 Browser Agent 能力详表。具体能力清单（8 组：A 导航与会话、B 结构扫描、C 交互操作、D 旁路状态查询、E 截图视觉、F 页面诊断、G 探索便利性、H 产出归档）写入独立文件 `browser-capabilities.md`（见 Step 3.5），本文件只做一句话引用 + 标注 Phase 1-2 的能力缺口。
 
 内容来源：设计规格 §3.1 + 研究方案 §7.1。
+
+- [ ] **Step 3.5: 创建 browser-capabilities.md**
+
+写入 Browser Agent 执行腿的能力规范。包含：
+
+- 为什么 Playwright 不够（§1 引子）
+- 8 组必需能力 A-H，其中 G（探索便利性 = 持久会话 + 命令级反馈 + agent 即时决策）是关键差异
+- Playwright 与 Browser Agent 的能力对比表
+- 情境 → 能力组依赖表（explore 需全 8 组，regression/diff-aware 可降级）
+- 与实现解耦：只定义能力要求，不绑定具体技术栈
+- 明确**不纳入**的能力：handoff / resume（个人 webapp 项目 + localhost 场景不需要）
+
+内容来源：设计规格 §7.2 + gstack `/browse` SKILL.md 能力盘点。
 
 - [ ] **Step 4: 创建 execution-intensity.md**
 
@@ -148,27 +184,30 @@ Browser Agent（交互式浏览器）适合的场景：
 - [ ] **Step 5: 验证文件存在且格式正确**
 
 ```bash
-ls -la .claude/skills/qa-methodology/SKILL.md
-ls -la .claude/skills/qa-methodology/context-modes.md
-ls -la .claude/skills/qa-methodology/execution-intensity.md
+ls skill/qa-methodology/SKILL.md
+ls skill/qa-methodology/context-modes.md
+ls skill/qa-methodology/browser-capabilities.md
+ls skill/qa-methodology/execution-intensity.md
 ```
 
 检查：3 个文件都存在，SKILL.md 有正确的 YAML frontmatter。
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 6: Commit**（在 QAleader repo）
 
 ```bash
-git add .claude/skills/qa-methodology/SKILL.md .claude/skills/qa-methodology/context-modes.md .claude/skills/qa-methodology/execution-intensity.md
-git commit -m "新增 qa-methodology skill 入口、情境模式和执行强度定义"
+git add skill/qa-methodology/SKILL.md skill/qa-methodology/context-modes.md skill/qa-methodology/browser-capabilities.md skill/qa-methodology/execution-intensity.md
+git commit -m "新增 qa-methodology skill 入口、情境模式、Browser Agent 能力规范和执行强度定义"
 ```
 
 ---
 
 ### Task 2: 创建 taxonomy + Issue 分流规则
 
+> 执行地：QAleader repo
+
 **Files:**
-- Create: `.claude/skills/qa-methodology/taxonomy.md`
-- Create: `.claude/skills/qa-methodology/issue-triage-rules.md`
+- Create: `skill/qa-methodology/taxonomy.md`
+- Create: `skill/qa-methodology/issue-triage-rules.md`
 
 - [ ] **Step 1: 创建 taxonomy.md**
 
@@ -218,14 +257,14 @@ git commit -m "新增 qa-methodology skill 入口、情境模式和执行强度�
 - [ ] **Step 3: 验证**
 
 ```bash
-ls -la .claude/skills/qa-methodology/taxonomy.md
-ls -la .claude/skills/qa-methodology/issue-triage-rules.md
+ls skill/qa-methodology/taxonomy.md
+ls skill/qa-methodology/issue-triage-rules.md
 ```
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Commit**（在 QAleader repo）
 
 ```bash
-git add .claude/skills/qa-methodology/taxonomy.md .claude/skills/qa-methodology/issue-triage-rules.md
+git add skill/qa-methodology/taxonomy.md skill/qa-methodology/issue-triage-rules.md
 git commit -m "新增 QA taxonomy 分类体系和 A/B/C Issue 分流规则"
 ```
 
@@ -233,8 +272,10 @@ git commit -m "新增 QA taxonomy 分类体系和 A/B/C Issue 分流规则"
 
 ### Task 2.5: 在 SKILL.md 中新增执行纪律章节
 
+> 执行地：QAleader repo
+
 **Files:**
-- Modify: `.claude/skills/qa-methodology/SKILL.md`
+- Modify: `skill/qa-methodology/SKILL.md`
 
 - [ ] **Step 1: 在 SKILL.md 中新增"执行纪律"章节**
 
@@ -255,10 +296,10 @@ git commit -m "新增 QA taxonomy 分类体系和 A/B/C Issue 分流规则"
 
 内容来源：研究方案 §7.5（即时落盘）+ §8.3（源码读取适配规则）+ 设计规格 §3.5。
 
-- [ ] **Step 2: Commit**
+- [ ] **Step 2: Commit**（在 QAleader repo）
 
 ```bash
-git add .claude/skills/qa-methodology/SKILL.md
+git add skill/qa-methodology/SKILL.md
 git commit -m "qa-methodology skill 新增执行纪律：即时落盘 + 源码读取三阶段规则"
 ```
 
@@ -266,10 +307,12 @@ git commit -m "qa-methodology skill 新增执行纪律：即时落盘 + 源码�
 
 ### Task 3: 创建 Health Score 评分规则 + 报告模板 + baseline schema
 
+> 执行地：QAleader repo
+
 **Files:**
-- Create: `.claude/skills/qa-methodology/health-score-rubric.md`
-- Create: `.claude/skills/qa-methodology/templates/qa-report-template.md`
-- Create: `.claude/skills/qa-methodology/templates/baseline.schema.json`
+- Create: `skill/qa-methodology/health-score-rubric.md`
+- Create: `skill/qa-methodology/templates/qa-report-template.md`
+- Create: `skill/qa-methodology/templates/baseline.schema.json`
 
 - [ ] **Step 1: 创建 health-score-rubric.md**
 
@@ -405,27 +448,114 @@ git commit -m "qa-methodology skill 新增执行纪律：即时落盘 + 源码�
 - [ ] **Step 4: 验证**
 
 ```bash
-ls -la .claude/skills/qa-methodology/health-score-rubric.md
-ls -la .claude/skills/qa-methodology/templates/qa-report-template.md
-ls -la .claude/skills/qa-methodology/templates/baseline.schema.json
+ls skill/qa-methodology/health-score-rubric.md
+ls skill/qa-methodology/templates/qa-report-template.md
+ls skill/qa-methodology/templates/baseline.schema.json
 ```
 
 验证 baseline.schema.json 是合法 JSON：
 
 ```bash
-node -e "JSON.parse(require('fs').readFileSync('.claude/skills/qa-methodology/templates/baseline.schema.json', 'utf8')); console.log('Valid JSON')"
+node -e "JSON.parse(require('fs').readFileSync('skill/qa-methodology/templates/baseline.schema.json', 'utf8')); console.log('Valid JSON')"
 ```
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Commit**（在 QAleader repo）
 
 ```bash
-git add .claude/skills/qa-methodology/health-score-rubric.md .claude/skills/qa-methodology/templates/
+git add skill/qa-methodology/health-score-rubric.md skill/qa-methodology/templates/
 git commit -m "新增 Health Score 评分规则、QA 报告模板和 baseline JSON schema"
 ```
 
 ---
 
+### Task 3.5: 创建 onboarding 工作流 + 编排器模板
+
+> 执行地：QAleader repo
+>
+> **目的**：交付 spec §3.9 约定的"新项目接入工作流"。本 Task 产出的两个文件是 skill 跨项目复用的核心入口——没有它们，每个新 webapp 项目接入时都要从 MathQuest canonical 复制再改，样本项目的隐式假设会污染新项目。
+
+**Files:**
+- Create: `skill/qa-methodology/onboarding.md`
+- Create: `skill/qa-methodology/templates/qa-leader-canonical.template.md`
+
+- [ ] **Step 1: 创建 onboarding.md**
+
+写入新项目接入工作流。结构（对应 spec §3.9）：
+
+- §1 何时使用（新项目接入 / 既有项目重构 / 样本迁移）
+- §2 生成产物（主产物 canonical.md + 环境衍生 `.mdc` / `SKILL.md`）
+- §3 必需收集的 7 组项目信息：A 基础识别、B 设计文档、C 用户画像、D 模块划分、E runner 生态、F 产出物路径、G 偏离规则
+- §4 7 步工作流：预检 → 自动扫描成草稿 → 与用户交互补齐 → 套模板 → 评审裁剪 → 生成衍生物 → 首轮验收（agent 自动探测 + 用户只确认/补齐 C 与候选项，避免逐项访谈）
+- §5 与方法论的解耦要求（canonical 只含项目信息）
+- §6 当前可用样本（MathQuest canonical 的分离读法）
+- §7 onboarding 自身的迭代规则
+
+内容来源：spec §3.9 + §2.3 + §2.4。
+
+- [ ] **Step 2: 创建 canonical 模板**
+
+写入 `templates/qa-leader-canonical.template.md`，带 `{{...}}` 占位符的 10 节结构：
+
+1. 触发条件
+2. §1 项目概况
+3. §2 目标用户画像
+4. §3 模块划分
+5. §4 依赖可用性（拆分：§4a 项目运行时工具依赖 + §4b 方法论 skill 依赖）
+6. §5 情境 → Runner 映射（项目级覆盖）
+7. §6 产出物路径约定
+8. §7 缺陷流转规则（拆分：§7a 发现 + §7b 产品裁决三类标准 + §7c 回写）
+9. §8 执行编排（§8a 方法论层 + §8b 推荐三层执行骨架 + §8c 项目特有扩展）
+10. §9 用户可指定执行范围 + §10 版本维护
+
+模板开头保留一段 HTML 注释，说明使用方式，便于生成后维护者溯源。
+
+**关键约束**：
+
+- 模板本身不复写方法论。所有方法论内容通过 `> 📖 见 qa-methodology/...` 的引用方式出现，不在模板正文里展开。
+- §4b 的 skill 依赖清单与 SKILL.md 的"外部 skill 依赖"节 1:1 对应（required 3 项 + recommended 5 项）
+- §7b 产品裁决类型固定为三种（接受 / 修复 / 降级跟踪），项目只能扩展不能替换基础三类
+- §8b 三层执行骨架（CR → Runner → 拟真人工）是**推荐的但可选**——项目可整层删除（标"本项目不使用本层"），但不应打乱结构。这是本 skill 跨项目复用价值的核心载体
+
+- [ ] **Step 3: 更新 SKILL.md（引用 + 外部 skill 依赖节）**
+
+两处改动：
+
+1. **"何时使用本 skill"和"文件索引"两节**：添加对 `onboarding.md` 和 `qa-leader-canonical.template.md` 的引用
+2. **新增"外部 skill 依赖"节**（紧邻"与项目编排器的边界"节之前）：
+   - Required（3 项）：`agent-as-user-qa` / `visual-screenshot-qa` / Browser Agent（Phase 3+）
+   - Recommended（5 项）：`requesting-code-review`（obra） / `code-review` plugin（Claude Code 官方） / `webapp-testing`（Anthropic） / `test-driven-development`（obra） / `verification-before-completion`（obra）
+   - 每项注明：用途 + 调用层级 + 缺失时影响或替代方案
+   - 依赖检查与装配说明：指向 onboarding §3.E（检查时机）和 canonical §4b（记录位置）
+
+（此步与 Task 1 Step 2 的 SKILL.md 创建合并执行时，可直接把这些纳入初版 SKILL.md；若 Task 1 已执行完毕则本步是追加更新。）
+
+- [ ] **Step 4: 验证**
+
+```bash
+ls skill/qa-methodology/onboarding.md
+ls skill/qa-methodology/templates/qa-leader-canonical.template.md
+```
+
+检查：
+
+- 两文件存在
+- onboarding.md 的 7 组信息清单与 template 的占位符一一对应（无遗漏字段，无孤立占位符）
+- SKILL.md 依赖节的 required/recommended 清单 ↔ onboarding §3.E 扫描依据 ↔ canonical §4b 状态表三方 1:1 对应
+
+- [ ] **Step 5: Commit**（在 QAleader repo）
+
+```bash
+git add skill/qa-methodology/onboarding.md skill/qa-methodology/templates/qa-leader-canonical.template.md skill/qa-methodology/SKILL.md
+git commit -m "新增 onboarding 工作流、canonical 模板（含推荐执行骨架）、SKILL.md 外部依赖节，提供 skill 跨项目复用入口"
+```
+
+---
+
 ### Task 4: 更新 qa-leader-canonical.md
+
+> 执行地：MathQuest repo（`E:\Projects\MathQuest\`）
+>
+> **前置条件**：本 Task 修改 MathQuest 的项目编排器，其中会引用 `.claude/skills/qa-methodology/...`。这要求 Task 6.5 已完成（skill 从 QAleader repo 同步到 MathQuest）。若仅做设计评审、不跑验收门，可先写引用路径、Task 6.5 延后执行。
 
 **Files:**
 - Modify: `QA/qa-leader-canonical.md`
@@ -572,7 +702,7 @@ QA 发现问题后，先按 A/B/C 规则分流：
 - 汇总步骤位于执行编排末尾
 - 所有 methodology 引用路径正确（`.claude/skills/qa-methodology/...`）
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 6: Commit**（在 MathQuest repo）
 
 ```bash
 git add QA/qa-leader-canonical.md
@@ -582,6 +712,8 @@ git commit -m "更新 qa-leader 编排器：新增情境分流、runner 层抽�
 ---
 
 ### Task 5: 同步 SKILL.md 和 .mdc
+
+> 执行地：MathQuest repo
 
 **Files:**
 - Modify: `.claude/skills/qa-leader/SKILL.md`
@@ -624,7 +756,7 @@ globs:
 
 确认 `QA/qa-leader-canonical.md` 的正文内容与 `.claude/skills/qa-leader/SKILL.md` 和 `.cursor/rules/qa-leader.mdc` 的正文内容完全一致（仅 frontmatter 不同）。
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Commit**（在 MathQuest repo）
 
 ```bash
 git add .claude/skills/qa-leader/SKILL.md .cursor/rules/qa-leader.mdc
@@ -634,6 +766,8 @@ git commit -m "同步 qa-leader SKILL.md 和 .mdc：对齐 canonical 新增的�
 ---
 
 ### Task 6: 更新计划索引
+
+> 执行地：MathQuest repo
 
 **Files:**
 - Modify: `ProjectManager/Plan/README.md`
@@ -646,7 +780,7 @@ git commit -m "同步 qa-leader SKILL.md 和 .mdc：对齐 canonical 新增的�
 | [2026-04-19-qa-methodology-skill-implementation.md](2026-04-19-qa-methodology-skill-implementation.md) | QA Methodology Skill + QA Leader 方法论升级（全 5 Phase 路线图）| ⬜ 待排期 |
 ```
 
-- [ ] **Step 2: Commit**
+- [ ] **Step 2: Commit**（在 MathQuest repo）
 
 ```bash
 git add ProjectManager/Plan/README.md
@@ -655,13 +789,85 @@ git commit -m "在计划索引中登记 QA methodology skill 实施计划"
 
 ---
 
+### Task 6.5: 开发期同步 qa-methodology 到 MathQuest
+
+> 执行地：两个 repo 之间
+>
+> **目的**：Phase 1 期间 qa-methodology 还在 QAleader repo 开发，尚未发布到全局。为让 MathQuest 的 qa-leader 能引用它（Task 7 验收门必需），需要先把 skill 同步到 MathQuest 项目能识别的路径。
+>
+> 本 Task 是 Phase 1 的临时工程措施。Phase 5 正式发布到全局 skill 目录后，本 Task 的复制/软链可以撤除。
+
+**Files:**
+- Create（在 MathQuest）: `.claude/skills/qa-methodology/` 目录及全部文件（= QAleader repo 中 `skill/qa-methodology/` 的内容）
+
+- [ ] **Step 1: 选择同步方式**
+
+二选一：
+
+| 方式 | 命令 | 适用 |
+|------|------|------|
+| **复制**（推荐开发期） | `robocopy E:\Projects\QALeader\skill\qa-methodology E:\Projects\MathQuest\.claude\skills\qa-methodology /MIR` | 简单、跨文件系统兼容；但每次 QAleader 改动后要重跑 |
+| **软链**（磁盘上已支持） | PowerShell 管理员模式：`New-Item -ItemType SymbolicLink -Path E:\Projects\MathQuest\.claude\skills\qa-methodology -Target E:\Projects\QALeader\skill\qa-methodology` | 自动同步，但需要管理员权限 |
+
+首次接入推荐用"复制"方式；Phase 1-2 期间每当 QAleader skill 改动较大后重跑一次。
+
+- [ ] **Step 2: 验证 MathQuest 能识别 skill**
+
+```bash
+cd E:\Projects\MathQuest
+ls .claude\skills\qa-methodology\SKILL.md
+```
+
+文件存在即算同步成功。是否被 Claude Code/Cursor 正确识别要等 Task 7 验收门里实测。
+
+- [ ] **Step 3: 决定 MathQuest 侧 .claude/skills/qa-methodology/ 是否入 git**
+
+两种策略：
+
+- **入 git**：跟随 MathQuest 仓一起提交。优点：MathQuest 历史清晰可回放；缺点：QAleader 和 MathQuest 两处都有 skill 副本，修改点分裂。
+- **不入 git**（推荐）：在 MathQuest 的 `.gitignore` 中加一行 `.claude/skills/qa-methodology/`。副本只作运行时依赖，不进版本控制。QAleader repo 保持唯一 single source of truth。
+
+**本计划采用"不入 git"策略**。在 Step 4 更新 `.gitignore`。
+
+- [ ] **Step 4: 更新 MathQuest 的 .gitignore**
+
+在 `E:\Projects\MathQuest\.gitignore` 末尾追加：
+
+```
+# qa-methodology skill 副本（开发期同步自 QAleader repo，不入 MathQuest 版本）
+.claude/skills/qa-methodology/
+```
+
+- [ ] **Step 5: Commit**（在 MathQuest repo）
+
+```bash
+git add .gitignore
+git commit -m "忽略从 QAleader 同步来的 qa-methodology skill 副本"
+```
+
+注意：本 Task 不需要在 QAleader repo 提交任何内容（QAleader 的 skill 文件由 Task 1-3 提交过）。
+
+---
+
 ### Task 7: Phase 1 验收门
+
+> 执行地：MathQuest repo（skill 副本已通过 Task 6.5 同步就位）
 
 Phase 1 的所有文件就绪后，必须通过验收门才能进入 Phase 2。
 
 - [ ] **Step 1: 执行一轮实际 QA session**
 
-选择任意情境+强度组合（建议 `explore + quick`，成本最低），对 MathQuest 当前版本执行一轮 QA：
+**情境选择约束**：Phase 1 期间 `explore` 情境的执行腿（Browser Agent）尚未交付（Phase 3 才补齐），因此验收门**必须选择 Playwright 可直接覆盖的情境**，避免用未交付的能力验证已交付的能力。可选组合：
+
+| 组合 | 适用 | 成本 |
+|------|------|------|
+| `diff-aware + quick`（**推荐**） | 针对当前 branch 的实际变更走一轮 | 最低 |
+| `regression + quick` | 对若干关键路径固化脚本跑一轮 | 低 |
+| `human-judgment + quick` | 针对单个目标页面走剧本式体验 | 中（需预先写剧本） |
+
+**不选 `explore`**：直到 Phase 3 Browser Agent 就绪后，Task 9（Phase 3 验收门）再用 `explore + full` 验证。
+
+对 MathQuest 当前版本执行一轮所选情境的 QA：
 - 使用 qa-report-template.md 模板输出报告
 - 对每个发现的 issue 执行即时落盘（发现时立即写入 severity + category + triageClass + 简述 + 截图）
 - 对每个 issue 按 A/B/C 规则分流
@@ -690,7 +896,7 @@ Phase 1 的所有文件就绪后，必须通过验收门才能进入 Phase 2。
 - 验收检查清单结果
 - 如有纪律/模板需调整，在此步修改后重新验收
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Commit**（在 MathQuest repo）
 
 ```bash
 git add ProjectManager/QA/
@@ -906,15 +1112,56 @@ A 类 Issue 的状态流转增加：
 > 前置条件：Phase 3 完成 + qa-methodology skill 经至少 2 个项目验证
 > 设计规格参考：Spec §9
 
-### Task P5-1: 提取 qa-methodology 为全局 skill
+### Task P5-1: 发布 qa-methodology 为全局 skill
 
-- [ ] **Step 1: 将 `.claude/skills/qa-methodology/` 移至 `~/.claude/skills/qa-methodology/`**
+> 执行地：QAleader repo → 用户机器全局目录
+>
+> **前提**：qa-methodology skill 经过 MathQuest 至少一轮完整 QA session 验证（spec §2.5 发布条件）。
 
-验证跨项目引用正常工作。
+- [ ] **Step 1: 发布到 Cursor 全局 skill 目录**
 
-- [ ] **Step 2: 在第二个项目中验证**
+```powershell
+robocopy E:\Projects\QALeader\skill\qa-methodology $HOME\.cursor\skills\local\qa-methodology /MIR
+```
 
-选择一个非 MathQuest 项目，配置 qa-leader 引用全局 qa-methodology skill，执行一轮 QA 验证方法论的通用性。
+- [ ] **Step 2: 发布到 Claude Code 全局 skill 目录**
+
+```powershell
+robocopy E:\Projects\QALeader\skill\qa-methodology $HOME\.claude\skills\qa-methodology /MIR
+```
+
+- [ ] **Step 3: 撤除 MathQuest 侧的 skill 副本**
+
+QAleader 已发布到全局后，MathQuest 不再需要 `.claude/skills/qa-methodology/` 本地副本：
+
+```powershell
+Remove-Item E:\Projects\MathQuest\.claude\skills\qa-methodology -Recurse -Force
+```
+
+然后从 MathQuest 的 `.gitignore` 移除对应行（Task 6.5 Step 4 添加的）。
+
+- [ ] **Step 4: 验证 MathQuest 仍能引用 skill（走全局路径）**
+
+在 MathQuest 运行一轮 quick QA session，确认 qa-leader 能正确找到 qa-methodology 的全局副本。
+
+- [ ] **Step 5: 在第二个 webapp 项目中验证跨项目通用性**
+
+选择一个非 MathQuest 的 webapp 项目，按 `skill/qa-methodology/onboarding.md` 的 7 步工作流产出该项目的 `qa-leader-canonical.md`（使用 `templates/qa-leader-canonical.template.md`），执行一轮 QA 验证方法论的通用性。
+
+**验证重点**：
+
+- 7 组必需输入是否在真实新项目上都能收集到（若某组卡住，回 Task 3.5 补 onboarding.md §3）
+- 模板占位符是否覆盖了所有项目专属字段（若有遗漏字段被迫写到模板外，回 Task 3.5 补 template）
+- 首轮 QA 情境选择遵守 Phase 1 验收门约束（不选 `explore`，见 Task 7 Step 1）
+- §8b 三层执行骨架是否能套到新项目（整层沿用 / 整层标"本项目不使用本层"两种情况都应能顺畅落地；若结构本身不合身，回 Task 3.5 重评骨架）
+- 依赖检查清单（SKILL.md required/recommended ↔ onboarding §3.E 扫描 ↔ canonical §4b 状态表）三方 1:1 对齐在真实环境成立；required 缺失能被正确识别并阻断生成
+
+- [ ] **Step 6: Commit**（在 QAleader repo 记录发布事件）
+
+```bash
+git add .  # 若无文件变更可跳过
+git commit --allow-empty -m "Phase 5 Task P5-1: 发布 qa-methodology v1.0 到全局 skill 目录"
+```
 
 ### Task P5-2: 按需扩展 Provider
 

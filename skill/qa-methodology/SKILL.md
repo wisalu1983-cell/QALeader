@@ -28,6 +28,8 @@ description: |
 - 当你要决定一个问题是否能进入自动修复 → 读 [`issue-triage-rules.md`](issue-triage-rules.md)
 - 当你要给一轮 QA 打健康分 → 读 [`health-score-rubric.md`](health-score-rubric.md)
 - 当你要输出最终报告或 baseline → 读 [`templates/qa-report-template.md`](templates/qa-report-template.md) 与 [`templates/baseline.schema.json`](templates/baseline.schema.json)
+- 当你要为**新 webapp 项目**生成它专属的 QA 编排器 → 读 [`onboarding.md`](onboarding.md) 与 [`templates/qa-leader-canonical.template.md`](templates/qa-leader-canonical.template.md)
+- 当你要搞清 Browser Agent 执行腿需要哪些能力 → 读 [`browser-capabilities.md`](browser-capabilities.md)
 
 ---
 
@@ -50,10 +52,13 @@ description: |
 |------|------|
 | [`context-modes.md`](context-modes.md) | 4 种 QA 情境模式的定义、使用时机、与 runner 的关系 |
 | [`execution-intensity.md`](execution-intensity.md) | quick / full 两种强度的定义 + 情境 × 强度矩阵 |
+| [`browser-capabilities.md`](browser-capabilities.md) | Browser Agent 执行腿的 8 组必需能力（webapp 专用） |
 | [`taxonomy.md`](taxonomy.md) | 7 类 category、4 级 severity、逐页检查清单 |
 | [`issue-triage-rules.md`](issue-triage-rules.md) | A / B / C 三类 Issue 分流规则 + 判定流程 |
 | [`health-score-rubric.md`](health-score-rubric.md) | 分项评分公式 + 权重 + 最终分计算 |
+| [`onboarding.md`](onboarding.md) | 新 webapp 项目接入工作流：必需输入清单 + 生成步骤 |
 | [`templates/qa-report-template.md`](templates/qa-report-template.md) | 结构化 QA 报告模板 |
+| [`templates/qa-leader-canonical.template.md`](templates/qa-leader-canonical.template.md) | 项目编排器 canonical.md 模板（含占位符） |
 | [`templates/baseline.schema.json`](templates/baseline.schema.json) | baseline JSON Schema |
 
 ---
@@ -89,6 +94,36 @@ QA 的本质是用户视角验证，但分流判断需要开发视角辅助。�
 | **报告输出** | 用户视角 | 不基于源码给修法承诺 | 报告记录"观察到什么"和"影响是什么"，不承诺"改哪行代码" |
 
 修法承诺属于 Fix Loop（A 类修复通道）的职责，与 QA 报告分离。
+
+---
+
+## 外部 skill 依赖
+
+本 skill 的方法论要完整落地，依赖以下外部 skill / plugin。**onboarding 时逐项检查；缺 required 时 skill 降级到不完整状态，缺 recommended 时 canonical 需给出替代方案**。
+
+### Required（方法论必需）
+
+| skill | 用途 | 在哪一层调用 | 缺失时影响 |
+|-------|------|-------------|-----------|
+| `agent-as-user-qa` | 拟真人工 QA 的四栏协议、PASS/FAIL/RISK 判定、执行纪律 | 第三层；情境 `human-judgment` | 无法执行 `human-judgment` 情境 |
+| `visual-screenshot-qa` | 设计稿对照的视觉验证 | 第二层视觉回归 + 第三层视觉验证 | 视觉对照类 issue 无法验证，退化为主观判断 |
+| Browser Agent（Phase 3+ 由本 repo 交付） | 可命令级反馈、持久化浏览器 session、元素引用 | 第二层；情境 `explore` | `explore` 情境降级为 Playwright 裸跑，失去交互式探索能力 |
+
+### Recommended（canonical 默认调用）
+
+| skill / plugin | 来源 | 用途 | 替代方案（缺失时） |
+|----------------|------|------|-------------------|
+| `requesting-code-review` | obra/superpowers | Cursor 侧第一层 CR | Claude Code 用下一行的 plugin；两个都缺则跳过第一层 |
+| `code-review` plugin | Claude Code 官方 | Claude Code 侧第一层 CR | Cursor 用上一行的 skill；两个都缺则跳过第一层 |
+| `webapp-testing` | Anthropic 官方 skills | Playwright 浏览器测试的规范封装 | Playwright 裸跑（失去规范约束） |
+| `test-driven-development` | obra/superpowers | 第二层的测试纪律 | 沿用项目自定义测试纪律 |
+| `verification-before-completion` | obra/superpowers | 第三层的证据纪律（每条判定附证据） | 沿用项目自定义证据规则 |
+
+### 依赖检查与装配
+
+- **onboarding 阶段**：新项目接入时，按本表逐项检查本机装配状态，填入项目 canonical §4b。参见 [`onboarding.md`](onboarding.md) §3.E。
+- **运行时**：canonical §4b 的状态表决定每一层是否可执行；required 缺失时 agent 应明确告知用户，不应静默跳过。
+- **版本升级**：本 skill 升级时若增删 required / recommended 项，需在依赖检查清单 + canonical 模板 §4b + onboarding §3.E 三处同步。
 
 ---
 

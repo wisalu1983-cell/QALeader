@@ -18,6 +18,17 @@
 5. 引入 A/B/C 三类 Issue 分流规则
 6. 标准化 QA 报告模板
 
+### 适用范围（硬约束）
+
+本 skill **只面向 webapp 类型项目的 QA**：目标产物是浏览器中运行的 web 应用，测试维度围绕 UI、交互、页面状态、console/network、视觉呈现展开。
+
+**不在范围内**：API 契约测试、系统/Agent 类项目、CLI/后台服务、数据管道。这些场景有自己的 QA 方法论，不应被塞进本 skill。后续若要扩展到非 webapp 场景，必须另立 skill，而不是在本 skill 里加分支。
+
+**该约束对本 spec 的直接影响**（§9 将据此收窄）：
+- Provider 生态只包含 webapp 相关工具（Playwright、Browser Agent、visual-screenshot-qa 等）
+- 不讨论 state-log-protocol explorer、API contract tester 等非 webapp provider
+- 跨项目复用的对象限定为 "其他 webapp 项目"
+
 **不做的事**：不引入 Gstack browse 运行时本身；不直接 vendor Gstack 代码。
 
 ### 分阶段总览
@@ -36,7 +47,7 @@
 
 | Phase | 验收门内容 |
 |-------|----------|
-| 1 | 使用新 qa-report-template.md 执行一轮 QA（任意情境+强度），验证：taxonomy 分类可操作、Health Score 可计算、baseline.json 可输出、即时落盘纪律可执行、A/B/C 分流可判定 |
+| 1 | 使用新 qa-report-template.md 执行一轮 QA（情境限 `diff-aware` / `regression` / `human-judgment` 任一，强度任意；**不用 `explore`**——其执行腿 Phase 3 才就绪），验证：taxonomy 分类可操作、Health Score 可计算、baseline.json 可输出、即时落盘纪律可执行、A/B/C 分流可判定 |
 | 2 | 分别执行 regression+full 和 diff-aware+quick 各一轮，验证：Playwright 模式化切换正常、diff-aware 范围识别准确、baseline 对比可生成 |
 | 3 | 使用 Browser Agent 执行 explore+full 一轮，验证：交互式导航、console 监控、截图、DOM 差异检测均可用；与 Phase 2 baseline 对比 |
 | 4 | 刻意保留 2-3 个 A 类问题，执行 Fix Loop，验证：原子提交、before/after 证据、回归测试回补、WTF 启发式停止 |
@@ -95,11 +106,36 @@ qa-methodology skill 内**禁止**出现：
 
 这些全部留在 qa-leader-canonical.md 中。
 
-### 2.5 演进路径
+### 2.5 存放位置与演进路径
 
-1. **当前**：`.claude/skills/qa-methodology/` 存放在项目 `.claude/` 下，跟随项目仓库
-2. **验证通过后**：移至 `~/.claude/skills/qa-methodology/` 成为全局 skill
-3. **成熟后**：可发布为独立 skill plugin
+#### 开发阶段（当前）
+
+- **开发仓**：`E:\Projects\QALeader\`（独立于 MathQuest 的 skill 开发项目）
+- **开发目录**：`skill/qa-methodology/`（QAleader repo 内，纳入 git 版本控制）
+- 所有 skill 文件在此开发、迭代、修改；`docs/specs/plans` 作为产物的设计与追溯
+
+MathQuest（或其他 webapp 项目）在开发期如需使用：复制 `skill/qa-methodology/` 目录内容到该项目的 skill 识别路径，或创建软链指向 QAleader repo 中的该目录。
+
+#### 发布阶段（成熟后）
+
+发布目标（同时发布到两处，覆盖 Cursor 和 Claude Code）：
+
+- Cursor：`~/.cursor/skills/local/qa-methodology/`
+- Claude Code：`~/.claude/skills/qa-methodology/`
+
+这两处作为用户机器上的全局 skill 目录，任何 webapp 项目都可引用。
+
+**发布条件**：qa-methodology skill 经过 MathQuest 至少一轮完整 QA session 验证（见 Phase 1 / Phase 2 验收门），无重大模板调整需求。
+
+**发布动作**：从 QAleader repo 的 `skill/qa-methodology/` 复制（或软链）到上述两处。QAleader repo 本身仍作为 skill 的开发主仓和版本真实源（single source of truth）；后续修改先进 QAleader repo，再同步到发布目录。
+
+#### 不采用的方案及原因
+
+| 方案 | 不采用原因 |
+|------|----------|
+| 直接在 `~/.cursor/skills/local/` 或 `~/.claude/skills/` 下开发 | 这些全局目录通常不入 git，开发期缺少版本追溯和回滚能力 |
+| 在 MathQuest 项目内直接开发 | MathQuest 是抽象来源样本之一，skill 设计必须独立于单一项目，否则会继承 MathQuest 的隐式假设 |
+| 将 skill 作为 packaged plugin 发布 | Cursor/Claude skill 的 packaging 规范仍在演进，当前阶段工程成本过高，暂不采用 |
 
 ---
 
@@ -141,7 +177,7 @@ Web 项目有两类互补的 runner，按情境选择：
 | `regression` | Playwright 回归套件 + Vitest | 同左（Playwright 是此情境的长期主力） |
 | `human-judgment` | agent-as-user-qa + visual-screenshot-qa | Browser Agent + agent-as-user-qa |
 
-**Browser Agent 定义**：基于 Playwright/Chromium 的交互式浏览器 agent，能维持会话状态、边操作边查 console/network/页面变化、支持多步骤探索。Gstack `/browse` 是参考实现，但本项目将在 Phase 3 独立实现 Windows 兼容版本，不直接依赖 Gstack 运行时。
+**Browser Agent 定义**：Browser Agent 的完整能力清单由 [`skill/qa-methodology/browser-capabilities.md`](../../skill/qa-methodology/browser-capabilities.md) 规范（见 §7.2）。此处仅概括：它是一个与 Playwright 互补的"交互式浏览器"执行腿，核心差异在于持久会话 + 命令级反馈 + agent 即时决策的节奏。参考来源是 Gstack `/browse`，本项目在 Phase 3 独立实现 Windows 兼容版本，不绑定 Gstack 运行时。
 
 项目编排器可根据实际 runner 可用性覆盖上述默认映射。Phase 1-2 期间 explore 情境存在能力缺口（无 Browser Agent），Phase 3 的目标就是填补此缺口。
 
@@ -285,6 +321,48 @@ Regression 对比区块（仅 regression 模式时填写）
 
 ---
 
+### 3.9 onboarding.md + templates/qa-leader-canonical.template.md — 新项目接入
+
+**问题背景**：用户意图的核心之一是"别的项目通过调用本 skill + 读取项目概况 → 生成为该项目定制的 QA 编排器"。若 skill 只提供方法论而不提供生成入口，每个新项目的接入都要从 MathQuest canonical 复制再改，样本项目的隐式假设会持续污染新项目。
+
+**本节交付**：在 skill 内提供**可复用的 onboarding 流程**，把"如何为新 webapp 项目生成 canonical"这件事本身作为 skill 的一部分规范化。
+
+**onboarding.md** 定义：
+
+1. 必需收集的 7 组项目信息（§3）：项目识别、设计文档、用户画像、模块划分、runner 生态、产出路径、偏离规则
+2. 7 步工作流（§4）：预检 → 自动扫描成草稿 → 与用户交互补齐（仅 C / 候选确认 / G 三类条目需要）→ 套模板 → 评审裁剪 → 生成衍生物 → 首轮验收
+3. 与方法论的解耦要求（§5）：canonical 只含项目信息，不复写方法论
+
+**qa-leader-canonical.template.md** 提供带占位符的模板，10 节结构对应 onboarding §3 的 7 组输入。所有 `{{...}}` 必须被替换或显式标记 `N/A`。
+
+模板内含**推荐的 QA 执行骨架**（可选章节 §8b "三层执行结构"）：
+
+- 三层结构（CR → Runner 执行 → 拟真人工 QA）+ 每层的 skill 映射（Cursor vs Claude Code 环境适配）
+- §7b 提供产品裁决三种标准类型（接受 / 修复 / 降级跟踪）
+- §4 拆分为 §4a 项目运行时工具依赖（库）+ §4b 方法论 skill 依赖（指向 SKILL.md 依赖节逐项填状态）
+- §9 层间切片规则（只跑自动化 / 只做体验测试 / 全量 QA）与 §8b 一致
+
+项目可整层沿用、替换或删除，但**不应改变骨架结构**——这是本 skill 的跨项目复用价值点。
+
+**外部 skill 依赖清单**：SKILL.md 新增"外部 skill 依赖"节，列出 required 3 项（`agent-as-user-qa` / `visual-screenshot-qa` / Browser Agent）+ recommended 5 项（`requesting-code-review` / `code-review` plugin / `webapp-testing` / `test-driven-development` / `verification-before-completion`）。onboarding §3.E 以此清单为扫描依据，canonical §4b 以此清单 1:1 填装配状态。
+
+**与样本项目（MathQuest）的关系**：MathQuest 的 canonical 是唯一既有样本，onboarding §6 要求迁移或新项目接入时，必须**区分项目信息段落与方法论段落**，只把前者搬入新项目 canonical；后者应外提到 skill 并通过引用方式使用。
+
+**编排器必需字段清单**（作为验收标准）：
+
+| 字段 | 是否必需 | 缺失时行为 |
+|------|---------|-----------|
+| 项目名 / 类型 / 代码仓路径 | 必需 | 卡住，不生成 |
+| Overview 与 Spec 路径 | 必需 | 卡住，不生成 |
+| 用户画像 | 必需 | 可暂填 TBD，但 human-judgment 情境会跑不起来 |
+| 模块划分 | 必需 | 可暂填最小划分（单模块）+ 后续补全 |
+| runner 可用性矩阵 | 必需 | 卡住，方法论要依据此表选情境 |
+| 产出物路径 | 必需 | 卡住，报告无处落盘 |
+| 情境-runner 偏离 + 理由 | 按需 | 空表 = 沿用默认 |
+| 项目特有的额外步骤 | 按需 | 空表 = 无扩展 |
+
+---
+
 ## 4. qa-leader-canonical.md 改动
 
 ### 4.1 新增内容
@@ -357,16 +435,21 @@ Regression 对比区块（仅 regression 模式时填写）
 
 ### 5.2 需要新建的文件
 
+> 路径约定：skill 开发地是 QAleader repo 的 `skill/qa-methodology/`（见 §2.5）。下列路径均相对 QAleader repo 根目录。发布到用户全局目录后相对路径不变，见 Phase 5 Task P5-1。
+
 | 文件 | 用途 |
 |------|------|
-| `.claude/skills/qa-methodology/SKILL.md` | skill 入口：方法论概述 + 使用指引 |
-| `.claude/skills/qa-methodology/context-modes.md` | 情境模式定义 |
-| `.claude/skills/qa-methodology/execution-intensity.md` | 执行强度定义 |
-| `.claude/skills/qa-methodology/taxonomy.md` | Issue 分类体系 |
-| `.claude/skills/qa-methodology/issue-triage-rules.md` | A/B/C 分流规则 |
-| `.claude/skills/qa-methodology/health-score-rubric.md` | 健康度评分规则 |
-| `.claude/skills/qa-methodology/templates/qa-report-template.md` | 报告模板 |
-| `.claude/skills/qa-methodology/templates/baseline.schema.json` | baseline JSON schema |
+| `skill/qa-methodology/SKILL.md` | skill 入口：方法论概述 + 使用指引 |
+| `skill/qa-methodology/context-modes.md` | 情境模式定义 |
+| `skill/qa-methodology/execution-intensity.md` | 执行强度定义 |
+| `skill/qa-methodology/browser-capabilities.md` | Browser Agent 执行腿能力规范（§7.2） |
+| `skill/qa-methodology/taxonomy.md` | Issue 分类体系 |
+| `skill/qa-methodology/issue-triage-rules.md` | A/B/C 分流规则 |
+| `skill/qa-methodology/health-score-rubric.md` | 健康度评分规则 |
+| `skill/qa-methodology/onboarding.md` | 新项目接入工作流（§3.9） |
+| `skill/qa-methodology/templates/qa-report-template.md` | 报告模板 |
+| `skill/qa-methodology/templates/qa-leader-canonical.template.md` | 项目编排器 canonical 模板（§3.9） |
+| `skill/qa-methodology/templates/baseline.schema.json` | baseline JSON schema |
 
 ### 5.3 不需要改动的文件（Phase 1）
 
@@ -432,16 +515,15 @@ Phase 1 完成且 qa-methodology skill 经过至少一次实际 QA session 验�
 
 ### 7.2 Browser Agent 能力定义
 
-Browser Agent 需要支持以下能力（参考 Gstack `/browse`，但不直接依赖 Gstack 运行时）：
+Browser Agent 的能力清单**以 skill 文件为单一来源**：详见 [`skill/qa-methodology/browser-capabilities.md`](../../skill/qa-methodology/browser-capabilities.md)（8 组必需能力 A–H，与情境的对应关系，与 Playwright 的能力边界）。
 
-| 能力 | 说明 | Gstack 对应 |
-|------|------|------------|
-| 交互式导航 | 打开 URL、点击元素、填写表单、维持会话状态 | `goto`, `click`, `fill` |
-| 页面快照 | 带元素标注的截图，用于 AI 视觉分析 | `snapshot -i -a` |
-| Console 监控 | 实时查看 JS error / warning / network failure | `console --errors` |
-| DOM 差异检测 | 操作前后 DOM 变化比对 | `snapshot -D` |
-| 视口切换 | 桌面/平板/手机视口 | `viewport` |
-| 状态持久化 | 跨操作维持登录态和页面状态 | session 机制 |
+本 spec 只记录与 Phase 3 决策相关的摘要：
+
+- 能力对标参考来源是 Gstack `/browse`，但不绑定其运行时
+- Phase 3 最核心要补齐的是**探索便利性（G 组：持久会话 + 命令级反馈 + agent 即时决策）**，这是 Playwright 脚本化模型无法自然覆盖的能力
+- `handoff/resume`（真人接管处理 2FA / CAPTCHA）**不纳入**本 skill 的必需能力；范围约束在个人 webapp 项目 + localhost 开发环境下不需要该能力，未来若有线上 OAuth 场景再补
+
+> 能力清单与 spec 分层的原因：能力是 skill 的长期契约，后续可能被多个 webapp 项目复用和迭代；spec 是一次性决策文档。两处重复定义会漂移，统一由 skill 文件持有。
 
 ### 7.3 实现策略
 

@@ -8,6 +8,16 @@
 
 将 `qa-leader` 编排器的通用 QA 方法论部分提取为独立的 `qa-methodology` skill，实现跨项目复用。
 
+## 适用范围
+
+本 skill **只面向 webapp 类型项目的 QA**。即：
+
+- 目标产物是浏览器中运行的 web 应用（SPA、MPA、移动端 web）
+- 测试维度围绕 UI、交互、页面状态、console/network、视觉呈现展开
+- Runner 生态限定在 Playwright、Browser Agent、visual-screenshot-qa 等 webapp 相关工具
+
+**不在范围内**：API 契约测试、系统/Agent 类项目、CLI/后台服务、数据管道。这些项目有自己的 QA 方法论，不应被塞进本 skill。后续若要扩展到非 webapp 场景，必须另立 skill，而不是在本 skill 里加分支。
+
 ---
 
 ## 目录结构

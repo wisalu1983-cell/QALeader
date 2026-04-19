@@ -159,16 +159,12 @@
 
 ### Browser Agent 定义
 
-基于 Playwright / Chromium 的交互式浏览器 agent，满足以下最低能力：
+Browser Agent 的能力要求（8 组：导航与会话、页面结构扫描、交互操作、旁路状态查询、截图与视觉、页面诊断、探索便利性、产出归档）由 [`browser-capabilities.md`](./browser-capabilities.md) 单独规范，本文件不再重复列举。
 
-1. 交互式导航（打开 URL、点击元素、填写表单）
-2. 会话状态保持（跨操作维持登录态与页面状态）
-3. 页面快照（带元素标注的截图）
-4. 实时 console / network 监控（JS error、请求失败）
-5. DOM 差异检测（操作前后 DOM 变化比对）
-6. 视口切换（桌面 / 平板 / 手机）
-
-Phase 1-2 期间 `explore` 情境的能力缺口就是缺少 Browser Agent。Phase 3 的目标是填补此缺口，但如何实现由项目自行决定（例如 Gstack `/browse`、基于 Playwright API 的轻量 CLI 等）。本 skill 不绑定具体实现。
+核心要点：
+- `explore` 情境必需全部 8 组能力，其中**探索便利性（G 组）**是 Playwright 无法替代的关键差异；
+- Phase 1-2 期间 `explore` 情境的能力缺口就是缺少 Browser Agent，Phase 3 的目标是填补此缺口；
+- 实现方案由项目自行决定（基于 Playwright API 的轻量 CLI、移植 gstack `/browse` 等），本 skill 不绑定具体实现。
 
 ### 项目编排器可覆盖
 
