@@ -62,7 +62,11 @@ Phase 2 / 3 / 4 / 5 全部未开工，详见 §四 ~ §七。
 #### 跨设备接续提示
 
 1. **skill 尚未同步到 Cursor 全局目录**：另一台设备首次跑到 Task 7 时，必须先执行 Task 7 Step 0 的三条 robocopy 命令，把 `skill/qa-methodology/` / `skill/agent-as-user-qa/` / `skill/visual-screenshot-qa/` 同步到 `~/.cursor/skills/local/`。
-2. **路径假设**：Task 7 Step 0 以及 Phase 5 Task P5-1 的 robocopy 命令硬编码了 `E:\Projects\QALeader\` 和 `E:\Projects\MathQuest\`。若新设备上这两个 repo 的路径前缀不同，执行前需要手动替换。
+2. **路径解析（agent 强制 precheck，不是给人看的提醒）**：plan 里所有 robocopy / PowerShell 命令用 `E:\Projects\QALeader\` 和 `E:\Projects\MathQuest\` 作为**示例占位值**——这是本 repo 作者机器上的路径，**不是跨设备约定**。在另一台设备上当 agent 准备执行这些命令时，**必须先做以下 precheck，不得把命令原样照抄执行**：
+   - **QAleader repo 绝对路径**：若 agent 当前 workspace 即 QAleader repo，用 `git rev-parse --show-toplevel` 查出；若当前 workspace 是 MathQuest repo（例如 Task 7 Step 0 场景），QAleader 路径无法从当前 workspace 自动推断，**必须问用户**。
+   - **MathQuest repo 绝对路径**：没有任何可从 QAleader repo 内部推断的线索，**必须问用户**（除非用户已在此前轮次明确告知）。
+   - **替换动作**：把 precheck 得到的路径代入命令里的 `E:\Projects\QALeader\` / `E:\Projects\MathQuest\` 前缀，再执行。
+   - **禁止行为**：仅凭 plan 文本里的 `E:\Projects\...` 原样跑命令、然后等 robocopy 自己报错再 debug——这会浪费用户时间，且部分命令（如 `Remove-Item ... -Recurse -Force` 的兜底清理）在错误路径下具有不可逆风险。
 3. **渠道策略**：Phase 1 ~ Phase 4 只走 Cursor 渠道（`~/.cursor/skills/local/` + `.cursor/rules/`）。Claude Code 渠道（`~/.claude/skills/` + MathQuest `.claude/skills/qa-leader/SKILL.md`）一律延后到 Phase 5 之后的 Claude Code 适配阶段。详见开头"渠道策略"节。
 
 #### 暂挂事项（不阻塞主干推进）
@@ -868,7 +872,9 @@ Phase 1 的所有文件就绪后，必须通过验收门才能进入 Phase 2。
 >
 > **不封装脚本的说明**：当前不把下面三条 robocopy 命令封装成 PowerShell 脚本，每次改完 skill 就手动跑三条。未来若觉得手动跑太烦，再回头封装成 `sync-to-cursor-local.ps1`。
 
-在 PowerShell 里依次执行：
+**Agent precheck（不可跳过）**：本 Task 的执行地是 MathQuest repo，**在 MathQuest workspace 内无法用 `git rev-parse` 自动查出 QAleader repo 位置**。agent 执行下面 robocopy 之前，必须先问用户确认本机上 QAleader repo 的绝对路径；若用户明确本机即 `E:\Projects\QALeader`，命令才能原样执行，否则把下面三条命令里的 `E:\Projects\QALeader` 全部替换为用户给的实际路径后再执行。详见本文开头"会话交接进度"节的"路径解析"条款。
+
+在 PowerShell 里依次执行（`E:\Projects\QALeader` 按 precheck 结果替换）：
 
 ```powershell
 robocopy E:\Projects\QALeader\skill\qa-methodology       $HOME\.cursor\skills\local\qa-methodology       /MIR
@@ -1148,6 +1154,8 @@ A 类 Issue 的状态流转增加：
 > **前提**：qa-methodology skill 经过 MathQuest 至少一轮完整 QA session 验证（spec §2.5 发布条件）。
 
 - [ ] **Step 1: 发布到 Cursor 全局 skill 目录**（三个 skill 都发：qa-methodology、agent-as-user-qa、visual-screenshot-qa）
+
+**Agent precheck（不可跳过）**：本 Task 执行地是 QAleader repo，agent 可以在 QAleader workspace 内用 `git rev-parse --show-toplevel` 自动查出 QAleader repo 绝对路径，把下面命令里的 `E:\Projects\QALeader` 替换为查到的值后再执行。若查出值即 `E:\Projects\QALeader`，命令可原样执行。详见本文开头"会话交接进度"节的"路径解析"条款。
 
 ```powershell
 robocopy E:\Projects\QALeader\skill\qa-methodology $HOME\.cursor\skills\local\qa-methodology /MIR
